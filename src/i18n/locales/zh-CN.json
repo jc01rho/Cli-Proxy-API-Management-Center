@@ -113,6 +113,7 @@
     "plugins": "插件",
     "config_management": "配置面板",
     "logs": "日志查看",
+    "weight_robin_forecast": "Weight-Robin 分配预测",
     "weight_robin_queue": "Weight-Robin 队列",
     "system_info": "中心信息"
   },
@@ -134,8 +135,26 @@
     "plugins": "安装、更新与配置",
     "logs": "请求追踪与排查",
     "config_management": "网关基础配置",
+    "weight_robin_forecast": "请求分配预估",
     "weight_robin_queue": "加权轮询队列分布",
     "system_info": "运行与诊断信息"
+  },
+  "weight_robin_forecast": {
+    "title": "Weight-Robin 分配预测",
+    "subtitle": "根据当前配置，计算在 weight-robin 策略下某个模型的请求会如何分配到各个凭证。",
+    "model_label": "模型",
+    "requests_label": "请求数",
+    "footnote": "weight-robin 会忽略优先级分层：所有提供该模型且可用的凭证进入同一个循环，其优先级即为权重（0 按 1 计算）。预测不包含会话固定、WebSocket 优先和实时 API 密钥冷却。",
+    "summary": "循环概览",
+    "stat_serving": "可服务凭证",
+    "stat_total_weight": "总权重",
+    "stat_gcd": "权重最大公约数",
+    "stat_cycle": "循环长度",
+    "weight_meta": "权重 {{weight}} · {{keys}} 个密钥",
+    "requests_count": "{{count}} 次",
+    "strategy_mismatch": "当前路由策略是“{{strategy}}”，不是 weight-robin。此页面展示改用 weight-robin 后的分配。",
+    "none_title": "没有可处理该请求的凭证",
+    "none_desc": "请选择其他模型，或启用提供该模型的凭证。"
   },
   "weight_robin_queue": {
     "select_model": "选择模型/别名",

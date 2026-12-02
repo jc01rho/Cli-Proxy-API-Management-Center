@@ -114,6 +114,7 @@
     "config_management": "설정 패널",
     "logs": "로그 뷰어",
     "system_info": "관리 센터 정보",
+    "weight_robin_forecast": "Weight-Robin 분배 예상",
     "weight_robin_queue": "Weight-Robin 큐"
   },
   "nav_groups": {
@@ -135,6 +136,7 @@
     "logs": "요청 추적",
     "config_management": "게이트웨이 설정",
     "system_info": "런타임 및 진단",
+    "weight_robin_forecast": "요청 분배 예상 비율",
     "weight_robin_queue": "가중치 기반 순환 분배"
   },
   "dashboard": {
@@ -3001,6 +3003,23 @@
     "no_grants": "사용 가능한 초기화 크레딧이 없습니다.",
     "grant_expiry": "만료: {{date}}",
     "grant_unavailable": "현재 사용할 수 없습니다."
+  },
+  "weight_robin_forecast": {
+    "title": "Weight-Robin 분배 예상",
+    "subtitle": "현재 설정을 기준으로, weight-robin 전략에서 특정 모델 요청이 자격 증명별로 어떻게 나뉠지 계산해 보여 줍니다.",
+    "model_label": "모델",
+    "requests_label": "요청 수",
+    "footnote": "weight-robin은 우선순위 계층을 무시합니다. 해당 모델을 제공하는 사용 가능한 모든 자격 증명이 하나의 사이클에 들어가고, 우선순위 값이 곧 가중치입니다(0은 1로 계산). 세션 고정, WebSocket 우선, 실시간 API 키 쿨다운은 반영하지 않습니다.",
+    "summary": "사이클 요약",
+    "stat_serving": "처리 가능 자격 증명",
+    "stat_total_weight": "총 가중치",
+    "stat_gcd": "가중치 최대공약수",
+    "stat_cycle": "사이클 길이",
+    "weight_meta": "가중치 {{weight}} · 키 {{keys}}개",
+    "requests_count": "{{count}}건",
+    "strategy_mismatch": "현재 라우팅 전략은 weight-robin이 아니라 \"{{strategy}}\"입니다. 이 화면은 weight-robin으로 바꿨을 때의 분배를 보여 줍니다.",
+    "none_title": "이 요청을 처리할 자격 증명이 없습니다",
+    "none_desc": "다른 모델을 고르거나, 해당 모델을 제공하는 자격 증명을 활성화하세요."
   },
   "weight_robin_queue": {
     "select_model": "모델/별칭 선택",

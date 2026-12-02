@@ -114,6 +114,7 @@
     "config_management": "Yapılandırma Paneli",
     "logs": "Günlük Görüntüleyici",
     "system_info": "Yönetim Merkezi Bilgisi",
+    "weight_robin_forecast": "Weight-Robin Tahmini",
     "weight_robin_queue": "Weight-Robin Queue"
   },
   "nav_groups": {
@@ -135,6 +136,7 @@
     "logs": "İstek İzleme",
     "config_management": "Ağ Geçidi Yapılandırması",
     "system_info": "Çalışma Zamanı ve Tanılama",
+    "weight_robin_forecast": "Beklenen istek dağılımı",
     "weight_robin_queue": "Weighted cycle distribution"
   },
   "dashboard": {
@@ -3035,6 +3037,23 @@
     "error": "Bağlama Başarısız Oldu. Lütfen Yeniden Başla.",
     "unsupported": "Bu Arka Uç SIWC Bağlamayı Desteklemiyor.",
     "expired": "Bağlama Oturumunun Süresi Doldu. Lütfen Yeniden Başla."
+  },
+  "weight_robin_forecast": {
+    "title": "Weight-Robin Tahmini",
+    "subtitle": "Mevcut yapılandırmaya göre, weight-robin stratejisinde bir modele gelen isteklerin kimlik bilgileri arasında nasıl dağılacağını hesaplar.",
+    "model_label": "Model",
+    "requests_label": "İstek sayısı",
+    "footnote": "Weight-robin öncelik katmanlarını yok sayar: modeli sunan tüm kullanılabilir kimlik bilgileri tek bir döngüye girer ve önceliği ağırlığıdır (0, 1 sayılır). Tahmin oturum sabitlemeyi, WebSocket tercihini ve canlı API anahtarı bekleme sürelerini yansıtmaz.",
+    "summary": "Döngü özeti",
+    "stat_serving": "Hizmet veren kimlik bilgileri",
+    "stat_total_weight": "Toplam ağırlık",
+    "stat_gcd": "Ağırlık OBEB",
+    "stat_cycle": "Döngü uzunluğu",
+    "weight_meta": "Ağırlık {{weight}} · {{keys}} anahtar",
+    "requests_count": "{{count}} istek",
+    "strategy_mismatch": "Yapılandırılmış yönlendirme stratejisi weight-robin değil, \"{{strategy}}\". Bu sayfa weight-robin'in nasıl dağıtacağını gösterir.",
+    "none_title": "Bu isteği karşılayabilecek kimlik bilgisi yok",
+    "none_desc": "Başka bir model seçin veya modeli sunan bir kimlik bilgisini etkinleştirin."
   },
   "weight_robin_queue": {
     "select_model": "Select model/alias",

@@ -2,31 +2,11 @@ import { ProviderArtwork } from '@/components/common/ProviderArtwork';
 import { useEffect, useId, useRef, useState, type DragEvent, type KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { IconEllipsis, IconGripVertical, IconLock } from '@/components/ui/icons';
-import { PROVIDER_LOGOS } from '@/features/providers/brandLogos';
-import type { ProviderBrand } from '@/features/providers/types';
-import { getAuthFileIcon } from '@/features/authFiles/constants';
 import type { ResolvedTheme } from '@/types';
 import type { RouteMember, RoutingMember, RoutingStrategy } from '@/types/routing';
 import { formatRoutingDuration } from '../format';
+import { memberIcon } from '../memberIcon';
 import styles from './MemberCard.module.scss';
-
-const FAMILY_BRANDS: Record<string, ProviderBrand> = {
-  gemini: 'gemini',
-  interactions: 'interactions',
-  codex: 'codex',
-  meta: 'meta',
-  xai: 'xai',
-  claude: 'claude',
-  vertex: 'vertex',
-  'openai-compatibility': 'openaiCompatibility',
-};
-
-function memberIcon(member: RoutingMember, theme: ResolvedTheme): string | null {
-  if (member.kind === 'credential') return getAuthFileIcon(member.family, theme);
-  const logo = PROVIDER_LOGOS[FAMILY_BRANDS[member.family]];
-  if (!logo) return null;
-  return theme === 'dark' && logo.darkSrc ? logo.darkSrc : logo.src;
-}
 
 export interface MemberCardProps {
   member: RoutingMember;

@@ -3019,7 +3019,8 @@
     "requests_count": "{{count}}건",
     "strategy_mismatch": "현재 라우팅 전략은 weight-robin이 아니라 \"{{strategy}}\"입니다. 이 화면은 weight-robin으로 바꿨을 때의 분배를 보여 줍니다.",
     "none_title": "이 요청을 처리할 자격 증명이 없습니다",
-    "none_desc": "다른 모델을 고르거나, 해당 모델을 제공하는 자격 증명을 활성화하세요."
+    "none_desc": "다른 모델을 고르거나, 해당 모델을 제공하는 자격 증명을 활성화하세요.",
+    "open_queue": "실시간 큐 보기"
   },
   "weight_robin_queue": {
     "select_model": "모델/별칭 선택",
@@ -3061,7 +3062,12 @@
     "col_name": "이름",
     "col_priority": "우선순위",
     "col_weight": "가중치",
-    "col_share": "비율"
+    "col_share": "비율",
+    "forecast_requests": "예상 요청 수",
+    "open_forecast": "분배 예상 보기",
+    "forecast_serving": "{{serving}}/{{total}} 처리 가능",
+    "forecast_share": "{{share}}% · {{count}}건",
+    "forecast_unavailable": "사용 불가"
   },
   "kiro_quota": {
     "title": "Kiro 할당량",

@@ -3053,7 +3053,8 @@
     "requests_count": "{{count}} istek",
     "strategy_mismatch": "Yapılandırılmış yönlendirme stratejisi weight-robin değil, \"{{strategy}}\". Bu sayfa weight-robin'in nasıl dağıtacağını gösterir.",
     "none_title": "Bu isteği karşılayabilecek kimlik bilgisi yok",
-    "none_desc": "Başka bir model seçin veya modeli sunan bir kimlik bilgisini etkinleştirin."
+    "none_desc": "Başka bir model seçin veya modeli sunan bir kimlik bilgisini etkinleştirin.",
+    "open_queue": "Canlı kuyruk"
   },
   "weight_robin_queue": {
     "select_model": "Select model/alias",
@@ -3095,7 +3096,12 @@
     "col_name": "Name",
     "col_priority": "Priority",
     "col_weight": "Weight",
-    "col_share": "Share"
+    "col_share": "Share",
+    "forecast_requests": "Tahmin edilen istek",
+    "open_forecast": "Dağılım tahmini",
+    "forecast_serving": "{{serving}}/{{total}} uygun",
+    "forecast_share": "{{share}}% · {{count}} istek",
+    "forecast_unavailable": "Kullanılamaz"
   },
   "kiro_quota": {
     "title": "Kiro Quota",

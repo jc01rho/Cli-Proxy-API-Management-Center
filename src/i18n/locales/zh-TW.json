@@ -154,7 +154,8 @@
     "requests_count": "{{count}} 次",
     "strategy_mismatch": "目前路由策略是「{{strategy}}」，不是 weight-robin。此頁面顯示改用 weight-robin 後的分配。",
     "none_title": "沒有可處理此請求的憑證",
-    "none_desc": "請選擇其他模型，或啟用提供該模型的憑證。"
+    "none_desc": "請選擇其他模型，或啟用提供該模型的憑證。",
+    "open_queue": "即時佇列"
   },
   "weight_robin_queue": {
     "select_model": "選擇模型/別名",
@@ -196,7 +197,12 @@
     "col_priority": "優先級",
     "col_weight": "權重",
     "col_share": "佔比",
-    "cycle_truncated": "僅顯示頭尾部分（{{shown}} / {{total}} 個槽位），以保持檢視精簡。"
+    "cycle_truncated": "僅顯示頭尾部分（{{shown}} / {{total}} 個槽位），以保持檢視精簡。",
+    "forecast_requests": "預測請求數",
+    "open_forecast": "分配預測",
+    "forecast_serving": "{{serving}}/{{total}} 可用",
+    "forecast_share": "{{share}}% · {{count}} 次",
+    "forecast_unavailable": "不可用"
   },
   "dashboard": {
     "hero_verdict_good": "運行平穩",

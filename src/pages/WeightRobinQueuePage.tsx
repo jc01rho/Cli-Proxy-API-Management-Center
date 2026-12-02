@@ -7,6 +7,12 @@ import { configApi } from '@/services/api';
 import type { WeightRobinQueueSnapshot, WeightRobinQueueEntry, WeightRobinCycleEntry } from '@/services/api/config';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
+import {
+  DEFAULT_QUEUE_REQUESTS,
+  MAX_QUEUE_REQUESTS,
+  forecastQueueGroup,
+  parseQueueRequests,
+} from '@/features/routing/queueForecast';
 import styles from './WeightRobinQueuePage.module.scss';
 
 const REFRESH_INTERVAL_MS = 2000;
@@ -46,7 +52,6 @@ interface ModelGroup {
   rawTotalWeight: number;
   normalizedTotalWeight: number;
   totalWeight: number;
-  share: number;
 }
 
 export function WeightRobinQueuePage() {
@@ -58,6 +63,7 @@ export function WeightRobinQueuePage() {
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
   const [autoRefresh, setAutoRefresh] = useState(true);
   const [selectedModel, setSelectedModel] = useState<string>('');
+  const [requestsText, setRequestsText] = useState(String(DEFAULT_QUEUE_REQUESTS));
   const prevTotalPicks = useRef<number>(0);
   const prevPickedAt = useRef<string>('');
   const [picksDelta, setPicksDelta] = useState(0);
@@ -104,7 +110,7 @@ export function WeightRobinQueuePage() {
   const avgWeight = activeCount > 0 ? totalWeight / activeCount : 0;
 
   const gcd = snapshot?.gcd ?? 1;
-  const normalizedTotalWeight = gcd > 1 ? Math.round(totalWeight / gcd) : totalWeight;
+  const requests = parseQueueRequests(requestsText);
 
   const modelGroups = useMemo<ModelGroup[]>(() => {
     if (entries.length === 0) return [];
@@ -136,13 +142,12 @@ export function WeightRobinQueuePage() {
         rawTotalWeight: rawTotal,
         normalizedTotalWeight: normalizedTotal,
         totalWeight: normalizedTotal,
-        share: normalizedTotalWeight > 0 ? (normalizedTotal / normalizedTotalWeight) * 100 : 0,
       });
     }
     return groups
-      .filter((group) => new Set(group.entries.map((e) => e.provider)).size > 1)
+      .filter((group) => group.entries.length > 1)
       .sort((a, b) => b.normalizedTotalWeight - a.normalizedTotalWeight);
-   }, [entries, normalizedTotalWeight, gcd]);
+  }, [entries, gcd]);
 
    const availableAliases = useMemo<string[]>(() => {
     const set = new Set<string>();
@@ -199,6 +204,22 @@ export function WeightRobinQueuePage() {
               ))}
             </select>
           )}
+          <label className={styles.requestsField}>
+            <span>{t('weight_robin_queue.forecast_requests')}</span>
+            <input
+              className={styles.requestsInput}
+              type="number"
+              inputMode="numeric"
+              min={0}
+              max={MAX_QUEUE_REQUESTS}
+              step={1}
+              value={requestsText}
+              onChange={(e) => setRequestsText(e.target.value)}
+            />
+          </label>
+          <Button variant="secondary" size="sm" onClick={() => navigate('/weight-robin-forecast')}>
+            {t('weight_robin_queue.open_forecast')}
+          </Button>
           {lastUpdated && (
             <span className={styles.updatedAt}>
               {autoRefresh ? '● ' : ''}
@@ -348,7 +369,7 @@ export function WeightRobinQueuePage() {
         ) : (
           <ul className={styles.aliasGroupList}>
             {modelGroups.map((group) => (
-              <ModelGroupCard key={group.model} group={group} gcd={gcd} />
+              <ModelGroupCard key={group.model} group={group} gcd={gcd} requests={requests} />
             ))}
           </ul>
         )}
@@ -360,11 +381,17 @@ export function WeightRobinQueuePage() {
 function ModelGroupCard({
   group,
   gcd,
+  requests,
 }: {
   group: ModelGroup;
   gcd: number;
+  requests: number;
 }) {
   const { t } = useTranslation();
+  const forecast = useMemo(
+    () => forecastQueueGroup(group.entries, requests),
+    [group.entries, requests]
+  );
   const color = getProviderColor(group.entries[0]?.provider ?? '');
   return (
     <li className={styles.aliasGroupRow}>
@@ -393,7 +420,12 @@ function ModelGroupCard({
             </span>
           )}
         </span>
-        <span className={styles.aliasGroupPercent}>{group.share.toFixed(1)}%</span>
+        <span className={styles.aliasGroupPercent}>
+          {t('weight_robin_queue.forecast_serving', {
+            serving: forecast.size,
+            total: group.entries.length,
+          })}
+        </span>
       </div>
       <div className={styles.distributionBar}>
         {group.entries.map((entry) => {
@@ -418,6 +450,7 @@ function ModelGroupCard({
         {group.entries.map((entry) => {
           const entryColor = getProviderColor(entry.provider);
           const authName = authDisplayName(entry.provider, entry.name || entry.authId);
+          const share = forecast.get(entry.authId);
           return (
                <span
                  key={entry.authId}
@@ -433,6 +466,14 @@ function ModelGroupCard({
               </span>
               <span className={styles.contributorWeight}>
                 {entry.weight}
+              </span>
+              <span className={styles.contributorForecast}>
+                {share
+                  ? t('weight_robin_queue.forecast_share', {
+                      share: share.share,
+                      count: share.requests,
+                    })
+                  : t('weight_robin_queue.forecast_unavailable')}
               </span>
             </span>
           );

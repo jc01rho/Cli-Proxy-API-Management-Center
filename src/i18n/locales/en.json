@@ -154,7 +154,8 @@
     "requests_count": "{{count}} req",
     "strategy_mismatch": "The configured routing strategy is \"{{strategy}}\", not weight-robin. This page shows what weight-robin would do.",
     "none_title": "No credential can serve this request",
-    "none_desc": "Pick another model, or enable a credential that offers it."
+    "none_desc": "Pick another model, or enable a credential that offers it.",
+    "open_queue": "Live queue"
   },
   "weight_robin_queue": {
     "select_model": "Select model/alias",
@@ -196,7 +197,12 @@
     "col_name": "Name",
     "col_priority": "Priority",
     "col_weight": "Weight",
-    "col_share": "Share"
+    "col_share": "Share",
+    "forecast_requests": "Forecast requests",
+    "open_forecast": "Forecast view",
+    "forecast_serving": "{{serving}}/{{total}} serving",
+    "forecast_share": "{{share}}% · {{count}} req",
+    "forecast_unavailable": "Unavailable"
   },
   "dashboard": {
     "hero_verdict_good": "All systems steady",

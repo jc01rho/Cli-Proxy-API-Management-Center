@@ -154,7 +154,8 @@
     "requests_count": "{{count}} yêu cầu",
     "strategy_mismatch": "Chiến lược định tuyến đang cấu hình là \"{{strategy}}\", không phải weight-robin. Trang này cho thấy cách weight-robin sẽ phân bổ.",
     "none_title": "Không có thông tin xác thực nào xử lý được yêu cầu này",
-    "none_desc": "Hãy chọn mô hình khác hoặc bật thông tin xác thực có mô hình này."
+    "none_desc": "Hãy chọn mô hình khác hoặc bật thông tin xác thực có mô hình này.",
+    "open_queue": "Hàng đợi trực tiếp"
   },
   "weight_robin_queue": {
     "select_model": "Chọn mô hình/bí danh",
@@ -196,7 +197,12 @@
     "col_name": "Tên",
     "col_priority": "Độ ưu tiên",
     "col_weight": "Trọng số",
-    "col_share": "Tỷ lệ"
+    "col_share": "Tỷ lệ",
+    "forecast_requests": "Số yêu cầu dự báo",
+    "open_forecast": "Xem dự báo phân bổ",
+    "forecast_serving": "{{serving}}/{{total}} khả dụng",
+    "forecast_share": "{{share}}% · {{count}} yêu cầu",
+    "forecast_unavailable": "Không khả dụng"
   },
   "dashboard": {
     "hero_verdict_good": "Mọi hệ thống ổn định",

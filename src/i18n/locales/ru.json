@@ -154,7 +154,8 @@
     "requests_count": "{{count}} зап.",
     "strategy_mismatch": "Сейчас настроена стратегия «{{strategy}}», а не weight-robin. Страница показывает, как распределил бы запросы weight-robin.",
     "none_title": "Нет учётных данных для этого запроса",
-    "none_desc": "Выберите другую модель или включите учётные данные с этой моделью."
+    "none_desc": "Выберите другую модель или включите учётные данные с этой моделью.",
+    "open_queue": "Живая очередь"
   },
   "weight_robin_queue": {
     "select_model": "Выберите модель или псевдоним",
@@ -196,7 +197,12 @@
     "col_priority": "Приоритет",
     "col_weight": "Вес",
     "col_share": "Доля",
-    "cycle_truncated": "Показаны начало и конец ({{shown}} из {{total}} слотов), чтобы вид оставался компактным."
+    "cycle_truncated": "Показаны начало и конец ({{shown}} из {{total}} слотов), чтобы вид оставался компактным.",
+    "forecast_requests": "Запросов для прогноза",
+    "open_forecast": "Прогноз распределения",
+    "forecast_serving": "{{serving}}/{{total}} доступно",
+    "forecast_share": "{{share}}% · {{count}} зап.",
+    "forecast_unavailable": "Недоступно"
   },
   "dashboard": {
     "hero_verdict_good": "Всё стабильно",

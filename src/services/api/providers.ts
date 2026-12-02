@@ -302,18 +302,12 @@ const guardProviderConnection = () => {
       throw conflict();
   };
 };
-const readGroups = async (family: ProviderFamily) => {
+const getGroups = async (family: ProviderFamily) => {
   const assertConnection = guardProviderConnection();
-  let etag: string | undefined;
-  const raw = await apiClient.get('/config', {
-    onETag: (value) => {
-      etag = value ?? undefined;
-    },
-  });
+  const raw = await apiClient.get('/config');
   assertConnection();
-  return { groups: readProviderGroups(raw, family), etag };
+  return readProviderGroups(raw, family);
 };
-const getGroups = async (family: ProviderFamily) => (await readGroups(family)).groups;
 // Remove the old UI-only field at known config locations, not inside opaque
 // user maps such as headers. Raw snapshots otherwise preserve unknown fields.
 const removeTestModel = (value: Record<string, unknown>) => {
@@ -331,8 +325,8 @@ const cleanModelTestFields = (value: Record<string, unknown>) => {
 const putGroups = (
   family: ProviderFamily,
   groups: Record<string, unknown>[],
-  etag?: string,
-  client = apiClient
+  etag: string,
+  client: typeof apiClient
 ) =>
   client.put(
     `/config/api-keys/${family}`,
@@ -342,7 +336,7 @@ const putGroups = (
         isRecord(key) ? cleanModelTestFields(key) : key
       ),
     })),
-    etag ? { headers: { 'If-Match': etag } } : undefined
+    { headers: { 'If-Match': etag } }
   );
 
 const isPreconditionFailed = (error: unknown): boolean =>
@@ -351,9 +345,9 @@ const concurrentWriteConflict = () =>
   new Error('Provider configuration is being saved by another session; refresh and try again.');
 const CONFIG_WRITE_ATTEMPTS = 3;
 /**
- * Read-modify-write one provider family under optimistic concurrency. The PUT sends the
- * GET's ETag as If-Match, so a save by another tab or process in between fails with 412
- * instead of being silently overwritten. The change is then reapplied to a fresh read:
+ * Row edits under optimistic concurrency. mutateProviderGroups binds the PUT to the ETag of
+ * its read, so a save by another tab or process in between fails with 412 instead of being
+ * silently overwritten. The change is then reapplied to a fresh read on the same connection:
  * `change` locates its target by persisted snapshot again and throws conflict() when that
  * target itself was changed, so only edits of unrelated entries are merged.
  */
@@ -361,15 +355,14 @@ const writeGroups = async (
   family: ProviderFamily,
   change: (groups: Record<string, unknown>[]) => Record<string, unknown>[]
 ) => {
+  const assertConnection = guardProviderConnection();
   for (let attempt = 1; ; attempt += 1) {
-    const { groups, etag } = await readGroups(family);
     try {
-      const next = change(groups);
-      await putGroups(family, next, etag);
-      return next;
+      return await mutateProviderGroups(family, change);
     } catch (error) {
       if (!isPreconditionFailed(error)) throw error;
       if (attempt >= CONFIG_WRITE_ATTEMPTS) throw concurrentWriteConflict();
+      assertConnection();
     }
   }
 };
@@ -725,8 +718,8 @@ const applyOpenAIProviderUpdate = (
 
 // All group editor operations replace a family list, never an array index path. Bind the
 // write to the exact config bytes just read so even a change after snapshot matching is safe.
-const mutateNativeGroups = async (
-  family: NativeProviderFamily,
+const mutateProviderGroups = async (
+  family: ProviderFamily,
   change: (groups: Record<string, unknown>[]) => Record<string, unknown>[]
 ) => {
   const assertConnection = guardProviderConnection();
@@ -754,7 +747,7 @@ async function changeSingleNativeGroup(
   update: (group: Record<string, unknown>) => Record<string, unknown>
 ) {
   let groupIndex = -1;
-  const groups = await mutateNativeGroups(family, (current) => {
+  const groups = await mutateProviderGroups(family, (current) => {
     groupIndex = nativeGroupIndex(current, source);
     current[groupIndex] = update(current[groupIndex]);
     return current;
@@ -799,7 +792,7 @@ async function saveNativeConnection(
   allDisabled?: boolean
 ) {
   let groupIndex = -1;
-  const groups = await mutateNativeGroups(family, (current) => {
+  const groups = await mutateProviderGroups(family, (current) => {
     groupIndex = source ? nativeGroupIndex(current, source) : current.length;
     const group = source ? current[groupIndex] : { keys: [] };
     const rawKeys = group.keys as unknown[];
@@ -859,7 +852,7 @@ export const providersApi = {
     firstApiKey?: string
   ) => {
     const keys = firstApiKey?.trim() ? [{ 'api-key': firstApiKey.trim() }] : [];
-    const groups = await mutateNativeGroups(family, (current) => [
+    const groups = await mutateProviderGroups(family, (current) => [
       ...current,
       replaceNativeGroupSettings({ keys }, settings),
     ]);
@@ -873,7 +866,7 @@ export const providersApi = {
   ) =>
     changeSingleNativeGroup(family, source, (group) => replaceNativeGroupSettings(group, settings)),
   createNativeGroup: (family: NativeProviderFamily, config: NativeProviderGroupConfig) =>
-    mutateNativeGroups(family, (groups) => [
+    mutateProviderGroups(family, (groups) => [
       ...groups,
       { ...serializeNativeGroup(config, keySerializer(family)), keys: [] },
     ]),
@@ -882,7 +875,7 @@ export const providersApi = {
     source: ProviderSource,
     config: NativeProviderGroupConfig
   ) =>
-    mutateNativeGroups(family, (groups) => {
+    mutateProviderGroups(family, (groups) => {
       const index = nativeGroupIndex(groups, source);
       const group = groups[index];
       const original = normalizeNativeProviderGroup(group);
@@ -912,7 +905,7 @@ export const providersApi = {
       applyNativeDisabled(group, { all: disabled })
     ),
   deleteNativeGroup: (family: NativeProviderFamily, source: ProviderSource) =>
-    mutateNativeGroups(family, (groups) => {
+    mutateProviderGroups(family, (groups) => {
       const index = nativeGroupIndex(groups, source);
       return groups.filter((_, i) => i !== index);
     }),

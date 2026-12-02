@@ -5,17 +5,11 @@ import { providersApi } from '@/services/api/providers';
 import { normalizeProviderGroups } from '@/services/api/transformers';
 import type { ProviderKeyConfig } from '@/types';
 
-const originalGet = apiClient.get;
-const originalPut = apiClient.put;
-afterEach(() => {
-  apiClient.get = originalGet;
-  apiClient.put = originalPut;
-});
+const { captureConnection, getRaw, put } = apiClient;
+afterEach(() => Object.assign(apiClient, { captureConnection, getRaw, put }));
 
 const rows = (groups: Record<string, unknown>[]) =>
   normalizeProviderGroups(groups) as ProviderKeyConfig[];
-
-type ReadConfig = AxiosRequestConfig & { onETag?: (etag: string | null) => void };
 
 /**
  * Models the backend ConfigV8 contract: GET returns an ETag for the stored
@@ -27,7 +21,8 @@ const fakeConfigBackend = (initial: Record<string, unknown>[], readers = 1) => {
   // The first `readers` GETs are held until all of them were issued, so every
   // tab reads the same version before any tab writes.
   const waiting: Array<() => void> = [];
-  apiClient.get = (async (_path: string, config?: ReadConfig) => {
+  apiClient.captureConnection = () => apiClient;
+  apiClient.getRaw = (async () => {
     const snapshot = structuredClone(state.stored);
     const etag = `"v${state.version}"`;
     if (waiting.length < readers) {
@@ -36,9 +31,8 @@ const fakeConfigBackend = (initial: Record<string, unknown>[], readers = 1) => {
         if (waiting.length === readers) waiting.forEach((release) => release());
       });
     }
-    config?.onETag?.(etag);
-    return { 'api-keys': { codex: snapshot } };
-  }) as unknown as typeof apiClient.get;
+    return { data: { 'api-keys': { codex: snapshot } }, headers: { etag } };
+  }) as unknown as typeof apiClient.getRaw;
   apiClient.put = (async (_path: string, value: unknown, config?: AxiosRequestConfig) => {
     const ifMatch = (config?.headers as Record<string, string> | undefined)?.['If-Match'];
     if (ifMatch !== undefined && ifMatch !== `"v${state.version}"`) {

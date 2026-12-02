@@ -202,7 +202,8 @@ export function ConfigPage() {
   const handleConfirmSave = async () => {
     setSaving(true);
     try {
-      const latestServerYaml = await configFileApi.fetchConfigYaml();
+      // Bind the write to the snapshot compared with the preview; a later edit fails with 412.
+      const { yaml: latestServerYaml, etag } = await configFileApi.fetchConfigYamlSnapshot();
       if (latestServerYaml !== previewServerYaml) {
         const nextMergedYaml =
           previewTab === 'visual' && !dirty
@@ -229,7 +230,7 @@ export function ConfigPage() {
       const nextCommercialMode = readCommercialModeFromYaml(mergedYaml);
       const commercialModeChanged = previousCommercialMode !== nextCommercialMode;
 
-      await configFileApi.saveConfigYaml(mergedYaml);
+      await configFileApi.saveConfigYaml(mergedYaml, etag);
       const latestContent = await configFileApi.fetchConfigYaml();
       setDirty(false);
       setDiffModalOpen(false);

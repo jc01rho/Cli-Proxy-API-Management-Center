@@ -13,6 +13,9 @@ import { useConfigStore } from '../src/stores/useConfigStore';
 import type { OpenAIProviderConfig } from '../src/types';
 import { runVisualConfig } from './helpers/visualConfig';
 import '../src/i18n';
+import { mockConditionalProviderWrites } from './helpers/conditionalProviderWrites';
+
+mockConditionalProviderWrites();
 
 const provider = {
   name: 'string-system-fixture',

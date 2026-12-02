@@ -6,6 +6,9 @@ import type { ProviderBrand } from '../src/features/providers/types';
 import { apiClient } from '../src/services/api/client';
 import { providersApi } from '../src/services/api/providers';
 import '../src/i18n';
+import { mockConditionalProviderWrites } from './helpers/conditionalProviderWrites';
+
+mockConditionalProviderWrites();
 
 const originalGet = apiClient.get;
 const originalPut = apiClient.put;

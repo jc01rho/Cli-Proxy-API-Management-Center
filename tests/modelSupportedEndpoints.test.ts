@@ -11,6 +11,9 @@ import { normalizeOpenAIProvider } from '../src/services/api/transformers';
 import { useConfigStore } from '../src/stores/useConfigStore';
 import type { OpenAIProviderConfig } from '../src/types';
 import '../src/i18n';
+import { mockConditionalProviderWrites } from './helpers/conditionalProviderWrites';
+
+mockConditionalProviderWrites();
 
 const provider = {
   name: 'endpoints-fixture',

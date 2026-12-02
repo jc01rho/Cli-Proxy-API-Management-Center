@@ -18,16 +18,13 @@ import {
 import { computeApiUrl } from '@/utils/connection';
 import { parseApiErrorResponse, shouldDispatchUnauthorizedLogout } from './apiError';
 
-/** GET options; `onETag` receives the response ETag for a later conditional write. */
-export type ReadRequestConfig = AxiosRequestConfig & {
-  onETag?: (etag: string | null) => void;
-};
-
 class ApiClient {
   private instance: AxiosInstance;
   private apiBase: string = '';
   private managementKey: string = '';
   private connectionRevision = 0;
+
+  private readonly requestRevisions = new WeakMap<AxiosRequestConfig, number>();
 
   constructor(private readonly emitEvents: () => boolean = () => true) {
     this.instance = axios.create({
@@ -43,9 +40,9 @@ class ApiClient {
   /**
    * Set API configuration
    */
-  setConfig(config: ApiClientConfig): void {
+  setConfig(config: ApiClientConfig, { newSession = false } = {}): void {
     const apiBase = computeApiUrl(config.apiBase);
-    if (apiBase !== this.apiBase || config.managementKey !== this.managementKey) {
+    if (newSession || apiBase !== this.apiBase || config.managementKey !== this.managementKey) {
       this.connectionRevision += 1;
     }
     this.apiBase = apiBase;
@@ -79,6 +76,12 @@ class ApiClient {
     client.managementKey = this.managementKey;
     client.instance.defaults.timeout = this.instance.defaults.timeout;
     return client;
+  }
+
+  private canEmit(config?: AxiosRequestConfig): boolean {
+    return (
+      !!config && this.requestRevisions.get(config) === this.connectionRevision && this.emitEvents()
+    );
   }
 
   private readHeader(headers: Record<string, unknown> | undefined, keys: string[]): string | null {
@@ -139,6 +142,7 @@ class ApiClient {
     // Request interceptor
     this.instance.interceptors.request.use(
       (config) => {
+        this.requestRevisions.set(config, this.connectionRevision);
         // Set baseURL
         config.baseURL = this.apiBase;
 
@@ -149,7 +153,10 @@ class ApiClient {
 
         return config;
       },
-      (error) => Promise.reject(this.handleError(error))
+      (error) => {
+        throw this.handleError(error);
+      },
+      { synchronous: true }
     );
 
     // Response interceptor
@@ -163,14 +170,14 @@ class ApiClient {
         const supportsPlugin = this.readBooleanHeader(headers, CPA_SUPPORT_PLUGIN_HEADER_KEYS);
 
         // Dispatch version updates for store consumers
-        if (this.emitEvents() && (version || buildDate)) {
+        if (this.canEmit(response.config) && (version || buildDate)) {
           window.dispatchEvent(
             new CustomEvent('server-version-update', {
               detail: { version: version || null, buildDate: buildDate || null },
             })
           );
         }
-        if (this.emitEvents() && supportsPlugin !== null) {
+        if (this.canEmit(response.config) && supportsPlugin !== null) {
           window.dispatchEvent(
             new CustomEvent('server-plugin-support-update', {
               detail: { supportsPlugin },
@@ -202,8 +209,8 @@ class ApiClient {
       // Only CPA management-auth 401s log the user out. Keeper's
       // invalid_credential is an operational usage-export failure.
       if (
-        this.emitEvents() &&
-        shouldDispatchUnauthorizedLogout(error.response?.status, parsedError.apiCode)
+        shouldDispatchUnauthorizedLogout(error.response?.status, parsedError.apiCode) &&
+        this.canEmit(error.config ?? error.response?.config)
       ) {
         window.dispatchEvent(new Event('unauthorized'));
       }
@@ -225,10 +232,8 @@ class ApiClient {
   /**
    * GET request
    */
-  async get<T = unknown>(url: string, config?: ReadRequestConfig): Promise<T> {
-    const { onETag, ...requestConfig } = config ?? {};
-    const response = await this.instance.get<T>(url, requestConfig);
-    onETag?.(this.readHeader(response.headers as Record<string, unknown> | undefined, ['etag']));
+  async get<T = unknown>(url: string, config?: AxiosRequestConfig): Promise<T> {
+    const response = await this.instance.get<T>(url, config);
     return response.data;
   }
 

@@ -113,6 +113,7 @@
     "plugins": "Plugin",
     "config_management": "Bảng cấu hình",
     "logs": "Trình xem Log",
+    "weight_robin_forecast": "Dự báo Weight-Robin",
     "weight_robin_queue": "Hàng đợi Weight-Robin",
     "system_info": "Thông tin Trung tâm Quản lý"
   },
@@ -134,8 +135,26 @@
     "plugins": "Cài đặt, cập nhật & cấu hình",
     "logs": "Truy vết yêu cầu",
     "config_management": "Cấu hình gateway",
+    "weight_robin_forecast": "Tỷ lệ phân bổ yêu cầu dự kiến",
     "weight_robin_queue": "Phân phối chu kỳ theo trọng số",
     "system_info": "Runtime & chẩn đoán"
+  },
+  "weight_robin_forecast": {
+    "title": "Dự báo Weight-Robin",
+    "subtitle": "Tính từ cấu hình hiện tại để cho thấy các yêu cầu tới một mô hình sẽ được chia cho từng thông tin xác thực ra sao theo chiến lược weight-robin.",
+    "model_label": "Mô hình",
+    "requests_label": "Số yêu cầu",
+    "footnote": "Weight-robin bỏ qua các tầng ưu tiên: mọi thông tin xác thực khả dụng có mô hình này cùng vào một chu kỳ, và mức ưu tiên chính là trọng số (0 tính là 1). Dự báo không phản ánh việc ghim phiên, ưu tiên WebSocket hay thời gian chờ của khóa API theo thời gian thực.",
+    "summary": "Tóm tắt chu kỳ",
+    "stat_serving": "Thông tin xác thực phục vụ",
+    "stat_total_weight": "Tổng trọng số",
+    "stat_gcd": "ƯCLN trọng số",
+    "stat_cycle": "Độ dài chu kỳ",
+    "weight_meta": "Trọng số {{weight}} · {{keys}} khóa",
+    "requests_count": "{{count}} yêu cầu",
+    "strategy_mismatch": "Chiến lược định tuyến đang cấu hình là \"{{strategy}}\", không phải weight-robin. Trang này cho thấy cách weight-robin sẽ phân bổ.",
+    "none_title": "Không có thông tin xác thực nào xử lý được yêu cầu này",
+    "none_desc": "Hãy chọn mô hình khác hoặc bật thông tin xác thực có mô hình này."
   },
   "weight_robin_queue": {
     "select_model": "Chọn mô hình/bí danh",

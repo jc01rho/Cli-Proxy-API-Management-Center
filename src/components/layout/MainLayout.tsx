@@ -74,6 +74,7 @@ const sidebarIcons: Record<string, ReactNode> = {
   logs: <IconSidebarLogs size={18} />,
   system: <IconSidebarSystem size={18} />,
   weightRobinQueue: <IconRoute size={18} />,
+  weightRobinForecast: <IconSidebarRouting size={18} />,
 };
 
 interface SidebarNavLinkItem {
@@ -712,6 +713,12 @@ export function MainLayout() {
           labelKey: 'nav.weight_robin_queue',
           metaKey: 'nav_meta.weight_robin_queue',
           icon: sidebarIcons.weightRobinQueue,
+        },
+        {
+          path: '/weight-robin-forecast',
+          labelKey: 'nav.weight_robin_forecast',
+          metaKey: 'nav_meta.weight_robin_forecast',
+          icon: sidebarIcons.weightRobinForecast,
         },
         {
           path: '/system',

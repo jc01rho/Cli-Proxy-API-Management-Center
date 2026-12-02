@@ -113,6 +113,7 @@
     "plugins": "Plugins",
     "config_management": "Config Panel",
     "logs": "Logs Viewer",
+    "weight_robin_forecast": "Weight-Robin Forecast",
     "weight_robin_queue": "Weight-Robin Queue",
     "system_info": "Management Center Info"
   },
@@ -134,8 +135,26 @@
     "plugins": "Install, update & configure",
     "logs": "Request tracing",
     "config_management": "Gateway configuration",
+    "weight_robin_forecast": "Expected request split",
     "weight_robin_queue": "Weighted cycle distribution",
     "system_info": "Runtime & diagnostics"
+  },
+  "weight_robin_forecast": {
+    "title": "Weight-Robin Forecast",
+    "subtitle": "See how requests for a model would be split across credentials under the weight-robin strategy, computed from the current configuration.",
+    "model_label": "Model",
+    "requests_label": "Requests",
+    "footnote": "Weight-robin ignores priority tiers: every available credential that offers the model joins one cycle, and its priority is its weight (0 counts as 1). The forecast does not reflect session pinning, WebSocket preference or live API-key cooldowns.",
+    "summary": "Cycle summary",
+    "stat_serving": "Serving credentials",
+    "stat_total_weight": "Total weight",
+    "stat_gcd": "Weight GCD",
+    "stat_cycle": "Cycle length",
+    "weight_meta": "Weight {{weight}} · {{keys}} key(s)",
+    "requests_count": "{{count}} req",
+    "strategy_mismatch": "The configured routing strategy is \"{{strategy}}\", not weight-robin. This page shows what weight-robin would do.",
+    "none_title": "No credential can serve this request",
+    "none_desc": "Pick another model, or enable a credential that offers it."
   },
   "weight_robin_queue": {
     "select_model": "Select model/alias",

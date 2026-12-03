@@ -1,4 +1,5 @@
-export type ProviderPolicyField = 'disable-cooling' | 'request-retry' | 'request-scoped-errors';
+export type ProviderPolicyField =
+  'disable-cooling' | 'request-retry' | 'quota-cooldown-seconds' | 'request-scoped-errors';
 
 export interface RequestScopedErrorRule {
   status?: number;
@@ -30,6 +31,8 @@ export interface ProviderBehaviorOptions {
 
 export interface ProviderRuntimePolicy {
   requestRetry?: number;
+  /** Minimum cooldown after a quota (429) failure, in seconds; 0 keeps the default backoff. */
+  quotaCooldownSeconds?: number;
   requestScopedErrors?: RequestScopedErrorRule[];
   /** Explicit form intent: remove the local override, preserving an untouched null. */
   inheritFields?: ProviderPolicyField[];

@@ -9,13 +9,18 @@ import {
 export interface RuntimePolicyDraft {
   cooling: 'inherit' | 'enabled' | 'disabled';
   retry: string;
+  quotaCooldown: string;
   errorsMode: 'inherit' | 'override';
   errorRules: ErrorRuleDraft[];
 }
 
 type RuntimePolicy = Pick<
   ProviderKeyConfig,
-  'disableCooling' | 'requestRetry' | 'requestScopedErrors' | 'inheritFields'
+  | 'disableCooling'
+  | 'requestRetry'
+  | 'quotaCooldownSeconds'
+  | 'requestScopedErrors'
+  | 'inheritFields'
 >;
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -36,11 +41,13 @@ export function readRuntimePolicy(
     : undefined;
   const cooling = raw ? raw['disable-cooling'] : config?.disableCooling;
   const retry = raw ? raw['request-retry'] : config?.requestRetry;
+  const quotaCooldown = raw ? raw['quota-cooldown-seconds'] : config?.quotaCooldownSeconds;
   const errors = raw ? raw['request-scoped-errors'] : config?.requestScopedErrors;
 
   return {
     cooling: typeof cooling === 'boolean' ? (cooling ? 'disabled' : 'enabled') : 'inherit',
     retry: typeof retry === 'number' ? String(retry) : '',
+    quotaCooldown: typeof quotaCooldown === 'number' ? String(quotaCooldown) : '',
     errorsMode: errors == null ? 'inherit' : 'override',
     errorRules: readErrorRules(config?.requestScopedErrors),
   };
@@ -53,6 +60,13 @@ export function validateRuntimePolicy(
   const retry = draft.retry.trim();
   if (retry && (!/^[+-]?\d+$/.test(retry) || !Number.isSafeInteger(Number(retry)))) {
     return 'providersPage.runtimePolicy.invalidRetry';
+  }
+  const quotaCooldown = draft.quotaCooldown.trim();
+  if (
+    quotaCooldown &&
+    (!/^\d+$/.test(quotaCooldown) || !Number.isSafeInteger(Number(quotaCooldown)))
+  ) {
+    return 'providersPage.runtimePolicy.invalidQuotaCooldown';
   }
   if (!supportsErrors || draft.errorsMode === 'inherit') return null;
 
@@ -74,12 +88,15 @@ export function buildRuntimePolicy(
     inheritFields: [],
     disableCooling: undefined,
     requestRetry: undefined,
+    quotaCooldownSeconds: undefined,
     ...(supportsErrors ? { requestScopedErrors: undefined } : {}),
   };
   if (draft.cooling === 'inherit') result.inheritFields!.push('disable-cooling');
   else result.disableCooling = draft.cooling === 'disabled';
   if (!draft.retry.trim()) result.inheritFields!.push('request-retry');
   else result.requestRetry = Number(draft.retry.trim());
+  if (!draft.quotaCooldown.trim()) result.inheritFields!.push('quota-cooldown-seconds');
+  else result.quotaCooldownSeconds = Number(draft.quotaCooldown.trim());
   if (supportsErrors) {
     if (draft.errorsMode === 'inherit') result.inheritFields!.push('request-scoped-errors');
     else result.requestScopedErrors = buildErrorRules(draft.errorRules);

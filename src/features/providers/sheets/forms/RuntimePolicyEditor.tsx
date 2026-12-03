@@ -12,6 +12,7 @@ export interface RuntimePolicyEditorProps {
   onChange: (value: RuntimePolicyDraft) => void;
   disabled: boolean;
   supportsErrors?: boolean;
+  supportsQuotaCooldown?: boolean;
 }
 
 export function RuntimePolicyEditor({
@@ -19,6 +20,7 @@ export function RuntimePolicyEditor({
   onChange,
   disabled,
   supportsErrors = true,
+  supportsQuotaCooldown = false,
 }: RuntimePolicyEditorProps) {
   const { t } = useTranslation();
   const id = useId();
@@ -74,6 +76,29 @@ export function RuntimePolicyEditor({
             onChange={(event) => onChange({ ...value, retry: event.target.value })}
           />
         </div>
+        {supportsQuotaCooldown && (
+          <div className={styles.field}>
+            <FieldLabel
+              className={styles.labelLine}
+              labelClassName={styles.label}
+              htmlFor={`${id}-quota-cooldown`}
+              label={t(`${key}.quotaCooldown`)}
+              hint={t(`${key}.quotaCooldownHint`)}
+              hintId={`${id}-quota-cooldown-hint`}
+            />
+            <input
+              id={`${id}-quota-cooldown`}
+              className={styles.input}
+              type="text"
+              inputMode="numeric"
+              value={value.quotaCooldown}
+              disabled={disabled}
+              placeholder={t(`${key}.inherit`)}
+              aria-describedby={`${id}-quota-cooldown-hint`}
+              onChange={(event) => onChange({ ...value, quotaCooldown: event.target.value })}
+            />
+          </div>
+        )}
         {supportsErrors && (
           <>
             <div className={styles.field}>

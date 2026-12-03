@@ -20,6 +20,8 @@ const rows = readErrorRules([
   { status: 429, match: ['quota'], matchRegex: ['(?i)limit'], action: 'continue-and-cooldown' },
   { status: 500, match: ['busy'], action: 'stop' },
 ]);
+const renderPolicy = (props: Parameters<typeof RuntimePolicyEditor>[0]) =>
+  render(createElement(RuntimePolicyEditor, props));
 const renderRows = (rules: ErrorRuleDraft[] = rows, disabled = false) =>
   render(createElement(ErrorRulesEditor, { rules, onChange: () => {}, disabled }));
 
@@ -103,6 +105,15 @@ describe('error-rule editor UI', () => {
       `${en.providersPage.runtimePolicy.errorsHint} <br/>${orderHint}</span>`
     );
     expect(policy).toContain('aria-label="More information about Request error rules"');
+  });
+  test('the quota cooldown input renders its draft value only for families that support it', () => {
+    const value = { ...readRuntimePolicy(), quotaCooldown: '43200' };
+    const render = (supportsQuotaCooldown?: boolean) =>
+      renderPolicy({ value, onChange: () => {}, disabled: false, supportsQuotaCooldown });
+    expect(render(true)).toContain('-quota-cooldown"');
+    expect(render(true)).toContain('value="43200"');
+    expect(render(false)).not.toContain('-quota-cooldown"');
+    expect(render()).not.toContain('value="43200"');
   });
   test('an empty override retains its add action and inherited mode hides rows', () => {
     expect(renderRows([])).toContain('No rules.');

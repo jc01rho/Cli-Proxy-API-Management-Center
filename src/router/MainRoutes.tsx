@@ -13,7 +13,6 @@ import { PLUGINS_STORE_PATH } from '@/features/plugins/pluginsView';
 import { ConfigPage } from '@/features/config/ConfigPage';
 import { LogsPage } from '@/features/logs/LogsPage';
 import { SystemPage } from '@/pages/SystemPage';
-import { WeightRobinQueuePage } from '@/pages/WeightRobinQueuePage';
 import { WeightRobinForecastPage } from '@/features/routing/WeightRobinForecastPage';
 import { useAuthStore } from '@/stores';
 
@@ -46,7 +45,6 @@ const createMainRoutes = (supportsPlugin: boolean) => [
         { path: '/plugin-store', element: <Navigate to="/" replace /> },
       ]),
   { path: '/config', element: <ConfigPage /> },
-  { path: '/weight-robin-queue', element: <WeightRobinQueuePage /> },
   { path: '/weight-robin-forecast', element: <WeightRobinForecastPage /> },
   { path: '/logs', element: <LogsPage /> },
   { path: '/system', element: <SystemPage /> },

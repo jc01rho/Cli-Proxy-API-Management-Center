@@ -1278,14 +1278,14 @@ export function VisualConfigEditor({
                           style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 4 }}
                         >
                           <Link
-                            to="/weight-robin-queue"
+                            to="/weight-robin-forecast"
                             style={{
                               fontSize: 12,
                               fontWeight: 500,
                               textDecoration: 'none',
                             }}
                           >
-                            {t('weight_robin_queue.distribution_title')} →
+                            {t('weight_robin_forecast.title')} →
                           </Link>
                         </div>
                         <WeightRobinQueueView />

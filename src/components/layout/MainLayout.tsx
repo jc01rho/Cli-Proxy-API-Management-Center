@@ -34,7 +34,6 @@ import {
   IconSidebarQuota,
   IconSidebarRouting,
   IconSidebarSystem,
-  IconRoute,
   IconChevronDown,
 } from '@/components/ui/icons';
 import { INLINE_LOGO_JPEG } from '@/assets/logoInline';
@@ -73,7 +72,6 @@ const sidebarIcons: Record<string, ReactNode> = {
   config: <IconSidebarConfig size={18} />,
   logs: <IconSidebarLogs size={18} />,
   system: <IconSidebarSystem size={18} />,
-  weightRobinQueue: <IconRoute size={18} />,
   weightRobinForecast: <IconSidebarRouting size={18} />,
 };
 
@@ -708,12 +706,6 @@ export function MainLayout() {
               },
             ]
           : []),
-        {
-          path: '/weight-robin-queue',
-          labelKey: 'nav.weight_robin_queue',
-          metaKey: 'nav_meta.weight_robin_queue',
-          icon: sidebarIcons.weightRobinQueue,
-        },
         {
           path: '/weight-robin-forecast',
           labelKey: 'nav.weight_robin_forecast',

@@ -8,7 +8,6 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useNavigate } from 'react-router-dom';
 import { ProviderArtwork } from '@/components/common/ProviderArtwork';
 import { AutocompleteInput } from '@/components/ui/AutocompleteInput';
 import { Button } from '@/components/ui/Button';
@@ -45,7 +44,6 @@ const isWeightRobin = (text: string): boolean =>
 
 export function WeightRobinForecastPage() {
   const { t } = useTranslation();
-  const navigate = useNavigate();
   const connectionStatus = useAuthStore((state) => state.connectionStatus);
   const fetchConfig = useConfigStore((state) => state.fetchConfig);
   const resolvedTheme: ResolvedTheme = useThemeStore((state) => state.resolvedTheme);
@@ -315,11 +313,6 @@ export function WeightRobinForecastPage() {
           {t('weight_robin_forecast.title')}
         </h1>
         <p className={styles.subtitle}>{t('weight_robin_forecast.subtitle')}</p>
-        <div className={styles.headerActions}>
-          <Button variant="secondary" size="sm" onClick={() => navigate('/weight-robin-queue')}>
-            {t('weight_robin_forecast.open_queue')}
-          </Button>
-        </div>
       </header>
       {renderBody()}
     </div>

@@ -15,6 +15,7 @@ import {
   REQUEST_TIMEOUT_MS,
   VERSION_HEADER_KEYS,
 } from '@/utils/constants';
+import { isRecord } from '@/utils/helpers';
 import { computeApiUrl } from '@/utils/connection';
 import { parseApiErrorResponse, shouldDispatchUnauthorizedLogout } from './apiError';
 
@@ -208,8 +209,16 @@ class ApiClient {
 
       // Only CPA management-auth 401s log the user out. Keeper's
       // invalid_credential is an operational usage-export failure.
+      // A targeted inference check forwards upstream HTTP status. Its verification receipt
+      // is not a management-key rejection; a plain management 401 still ends the session.
+      const inferenceRefusal =
+        error.config?.url === '/credentials/verify' &&
+        isRecord(responseData) &&
+        responseData.status === 'error' &&
+        responseData.verified === false;
       if (
         shouldDispatchUnauthorizedLogout(error.response?.status, parsedError.apiCode) &&
+        !inferenceRefusal &&
         this.canEmit(error.config ?? error.response?.config)
       ) {
         window.dispatchEvent(new Event('unauthorized'));

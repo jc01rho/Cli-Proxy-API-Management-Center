@@ -39,7 +39,12 @@ import {
   parseKeeperExportYaml,
   serializeKeeperExportYaml,
 } from '@/types/keeperExportVisual';
-import { parseConfigDocument } from '@/services/api/configYaml';
+import {
+  parseConfigDocument,
+  serializeConfigHead,
+  splitConfigStream,
+  validateConfigStream,
+} from '@/services/api/configYaml';
 import { assertConfigListsUnchanged, ConfigDraftConflictError } from '@/services/api/configPatch';
 import {
   ADDITION_FIELDS,
@@ -2541,8 +2546,10 @@ export function useVisualConfig() {
 
   const loadVisualValuesFromYaml = useCallback((yamlContent: string) => {
     try {
-      const newValues = parseVisualValuesFromYaml(yamlContent);
-      dispatch({ type: 'load_success', values: newValues, yaml: yamlContent });
+      validateConfigStream(yamlContent);
+      const { first } = splitConfigStream(yamlContent);
+      const newValues = parseVisualValuesFromYaml(first);
+      dispatch({ type: 'load_success', values: newValues, yaml: first });
       return { ok: true as const };
     } catch (error: unknown) {
       const message = error instanceof Error ? error.message : 'Invalid YAML';
@@ -2554,6 +2561,10 @@ export function useVisualConfig() {
   // Both documents are parsed before dispatch so a malformed draft cannot advance the baseline.
   const rebaseVisualValuesFromYaml = useCallback((serverYaml: string, draftYaml: string) => {
     try {
+      validateConfigStream(serverYaml);
+      validateConfigStream(draftYaml);
+      serverYaml = splitConfigStream(serverYaml).first;
+      draftYaml = splitConfigStream(draftYaml).first;
       const baseline = parseVisualValuesFromYaml(serverYaml);
       const draft = parseVisualValuesFromYaml(draftYaml);
       dispatch({ type: 'rebase_success', baseline, draft, draftYaml, serverYaml });
@@ -2573,7 +2584,8 @@ export function useVisualConfig() {
       }
       const invalidRule = invalidOAuthRule(visualValues.oauthErrorRules);
       if (invalidRule) throw invalidRule;
-      return editVisualDocument(currentYaml, (doc) => {
+      const { first, tail } = splitConfigStream(currentYaml);
+      return editVisualDocument(first, (doc) => {
         // YAML has no stable rule IDs. For rebased payload edits, retain the already
         // merged draft's AST as well as its ID snapshot. Inferring lineage solely
         // from server/draft contents is ambiguous (e.g. delete + rename + append),
@@ -3264,10 +3276,11 @@ export function useVisualConfig() {
           }
           deleteIfMapEmpty(doc, ['routing']);
         }
-        const nextYaml = doc.toString({ indent: 2, lineWidth: 120, minContentWidth: 0 });
-        const draftYaml = dirtyFields.has('keeperExport')
+        const nextYaml = serializeConfigHead(doc, first);
+        const headYaml = dirtyFields.has('keeperExport')
           ? serializeKeeperExportYaml(nextYaml, values.keeperExport, true)
           : nextYaml;
+          const draftYaml = headYaml + tail;
         if (target === 'server' && rebasedPayload && hasPayloadDirtyFields(dirtyFields)) {
           // The retained AST preserves local lineage, but must never silently replace a
           // list another client changed after recovery (including unknown model fields).

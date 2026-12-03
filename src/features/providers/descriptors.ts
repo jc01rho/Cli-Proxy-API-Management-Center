@@ -180,7 +180,7 @@ export const PROVIDER_DESCRIPTORS: Record<ProviderBrand, ProviderDescriptor> = {
   vertex: {
     id: 'vertex',
     supportsQuotaCooldown: true,
-    supportsRequestScopedErrors: false,
+    supportsRequestScopedErrors: true,
     supportsName: false,
     supportsApiKey: true,
     supportsDisabled: true,

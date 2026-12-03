@@ -43,6 +43,55 @@ const apis = [
   ['vertex', providersApi.updateVertexConfig],
 ] as const;
 
+describe('provider quota cooldown policy', () => {
+  for (const [family, update] of apis) {
+    test(`${family}: overrides, zeroes and restores the group quota cooldown`, async () => {
+      const group = {
+        name: 'fixture',
+        'quota-cooldown-seconds': 43200,
+        keys: [{ 'api-key': 'fixture-key' }, { 'api-key': 'sibling' }],
+      };
+      const stored = backend(family, group);
+      let config = row(stored());
+      expect(readRuntimePolicy(config).quotaCooldown).toBe('');
+      for (const [draftValue, wire] of [
+        ['3600', 3600],
+        ['0', 0],
+      ] as const) {
+        await update(config.apiKey, config.baseUrl, {
+          ...config,
+          ...buildRuntimePolicy(
+            { ...readRuntimePolicy(config), quotaCooldown: draftValue },
+            family !== 'vertex'
+          ),
+        });
+        expect(keyOf(stored())).toMatchObject({ 'quota-cooldown-seconds': wire });
+        config = row(stored());
+        expect(readRuntimePolicy(config).quotaCooldown).toBe(draftValue);
+      }
+      await update(config.apiKey, config.baseUrl, {
+        ...config,
+        ...buildRuntimePolicy(
+          { ...readRuntimePolicy(config), quotaCooldown: '' },
+          family !== 'vertex'
+        ),
+      });
+      expect(stored()).toEqual(group);
+    });
+  }
+  test.each(['-1', '1.5', '1e3', '9007199254740992', 'abc'])(
+    'rejects quota cooldown %s',
+    (value) => {
+      const draft = { ...readRuntimePolicy(), quotaCooldown: value };
+      expect(validateRuntimePolicy(draft)).toBe('providersPage.runtimePolicy.invalidQuotaCooldown');
+      expect(() => buildRuntimePolicy(draft)).toThrow();
+    }
+  );
+  test.each(['', '0', '43200'])('accepts quota cooldown %s', (value) => {
+    expect(validateRuntimePolicy({ ...readRuntimePolicy(), quotaCooldown: value })).toBeNull();
+  });
+});
+
 describe('provider runtime policies', () => {
   for (const [family, update] of apis) {
     test(`${family}: writes zero retry, false cooling, and restores parent inheritance`, async () => {

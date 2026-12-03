@@ -23,6 +23,19 @@ const group = {
   ],
 };
 describe('native group settings', () => {
+  test('quota cooldown seconds is set, cleared and left untouched like other policy fields', () => {
+    const set12h = build(group, {
+      ...read(group),
+      policy: { ...read(group).policy, quotaCooldown: '43200' },
+    });
+    expect(set12h).toEqual({ ...group, 'quota-cooldown-seconds': 43200 });
+    expect(read(set12h).policy.quotaCooldown).toBe('43200');
+    const cleared = build(set12h, {
+      ...read(set12h),
+      policy: { ...read(set12h).policy, quotaCooldown: '' },
+    });
+    expect(cleared).toEqual(group);
+  });
   test('renaming leaves all other group and member fields intact', () => {
     const result = build(group, { ...read(group), name: 'renamed' });
     expect(result).toEqual({ ...group, name: 'renamed' });

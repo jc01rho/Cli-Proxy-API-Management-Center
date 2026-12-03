@@ -144,6 +144,8 @@ export function buildNativeGroupSettings(
     const next = buildRuntimePolicy(policy, supported);
     if (policy.cooling !== initial.policy.cooling) set(out, 'disable-cooling', next.disableCooling);
     if (policy.retry !== initial.policy.retry) set(out, 'request-retry', next.requestRetry);
+    if (policy.quotaCooldown !== initial.policy.quotaCooldown)
+      set(out, 'quota-cooldown-seconds', next.quotaCooldownSeconds);
     if (
       supported &&
       (policy.errorsMode !== initial.policy.errorsMode ||

@@ -25,6 +25,7 @@ const groupFields = [
   'excluded-models',
   'disable-cooling',
   'request-retry',
+  'quota-cooldown-seconds',
   'request-scoped-errors',
   'connection-pool',
 ] as const;
@@ -54,6 +55,7 @@ export type NativeProviderGroupConfig = Pick<
   | 'excludedModels'
   | 'disableCooling'
   | 'requestRetry'
+  | 'quotaCooldownSeconds'
   | 'requestScopedErrors'
   | 'inheritFields'
   | 'baseUrl'
@@ -77,6 +79,7 @@ export function normalizeNativeProviderGroup(
     excludedModels: policy.excludedModels,
     disableCooling: policy.disableCooling,
     requestRetry: policy.requestRetry,
+    quotaCooldownSeconds: policy.quotaCooldownSeconds,
     requestScopedErrors: policy.requestScopedErrors,
   };
 }

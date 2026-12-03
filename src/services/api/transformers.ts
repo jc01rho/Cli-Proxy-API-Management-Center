@@ -144,6 +144,9 @@ const normalizeRuntimePolicy = (record: Record<string, unknown> | null): Provide
   const policy: ProviderRuntimePolicy = {};
   const retry = record?.['request-retry'];
   if (typeof retry === 'number' && Number.isSafeInteger(retry)) policy.requestRetry = retry;
+  const quotaCooldown = record?.['quota-cooldown-seconds'];
+  if (typeof quotaCooldown === 'number' && Number.isSafeInteger(quotaCooldown) && quotaCooldown >= 0)
+    policy.quotaCooldownSeconds = quotaCooldown;
   const rules = record?.['request-scoped-errors'];
   if (Array.isArray(rules)) {
     policy.requestScopedErrors = rules.filter(isRecord).map(normalizeErrorRule);

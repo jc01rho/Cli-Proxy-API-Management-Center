@@ -60,7 +60,13 @@ test('credential rotation and additions do not materialize the form’s optional
   const config = normalizeConfigResponse({ 'api-keys': { codex: [group] } });
   const section = buildProviderGroups(config).find((family) => family.id === 'codex')!
     .nativeSections![0];
-  const policy = { retry: '', cooling: 'inherit', errorsMode: 'inherit', errorRules: [] } as const;
+  const policy = {
+    retry: '',
+    quotaCooldown: '',
+    cooling: 'inherit',
+    errorsMode: 'inherit',
+    errorRules: [],
+  } as const;
   const initialInput: ProviderEntryFormInput = {
     ...input,
     websockets: false,
@@ -90,7 +96,11 @@ test('credential rotation and additions do not materialize the form’s optional
     },
   ]);
   expect(explicit.config?.requestRetry).toBe(3);
-  expect(explicit.config?.inheritFields).toEqual(['disable-cooling', 'request-scoped-errors']);
+  expect(explicit.config?.inheritFields).toEqual([
+    'disable-cooling',
+    'quota-cooldown-seconds',
+    'request-scoped-errors',
+  ]);
 });
 
 test('on/off switches travel with their key without marking it edited', () => {

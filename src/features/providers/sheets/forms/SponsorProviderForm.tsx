@@ -733,6 +733,7 @@ function SponsorKeyEntryCard({
                 value={entry.runtimePolicy ?? readRuntimePolicy()}
                 onChange={(runtimePolicy) => updateEntry({ runtimePolicy })}
                 disabled={mutating}
+                supportsQuotaCooldown
               />
             </div>
           </FormSection>

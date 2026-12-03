@@ -14,6 +14,8 @@ export interface ProviderDescriptor {
   supportsExcludedModels: boolean;
   supportsPriority: boolean;
   supportsRequestScopedErrors: boolean;
+  /** The backend credential struct accepts quota-cooldown-seconds for these families. */
+  supportsQuotaCooldown: boolean;
   supportsTestModel: boolean;
   supportsWebsockets: boolean;
   supportsSystemContentAsString?: boolean;
@@ -29,6 +31,7 @@ export interface ProviderDescriptor {
 export const PROVIDER_DESCRIPTORS: Record<ProviderBrand, ProviderDescriptor> = {
   gemini: {
     id: 'gemini',
+    supportsQuotaCooldown: true,
     supportsRequestScopedErrors: true,
     supportsName: false,
     supportsApiKey: true,
@@ -49,6 +52,7 @@ export const PROVIDER_DESCRIPTORS: Record<ProviderBrand, ProviderDescriptor> = {
   },
   interactions: {
     id: 'interactions',
+    supportsQuotaCooldown: true,
     supportsRequestScopedErrors: true,
     supportsName: false,
     supportsApiKey: true,
@@ -69,6 +73,7 @@ export const PROVIDER_DESCRIPTORS: Record<ProviderBrand, ProviderDescriptor> = {
   },
   codex: {
     id: 'codex',
+    supportsQuotaCooldown: true,
     supportsRequestScopedErrors: true,
     supportsName: false,
     supportsApiKey: true,
@@ -89,6 +94,7 @@ export const PROVIDER_DESCRIPTORS: Record<ProviderBrand, ProviderDescriptor> = {
   },
   commandcode: {
     id: 'commandcode',
+    supportsQuotaCooldown: false,
     supportsComment: true,
     supportsRequestScopedErrors: false,
     supportsName: false,
@@ -110,6 +116,7 @@ export const PROVIDER_DESCRIPTORS: Record<ProviderBrand, ProviderDescriptor> = {
   },
   meta: {
     id: 'meta',
+    supportsQuotaCooldown: true,
     supportsRequestScopedErrors: true,
     supportsName: false,
     supportsApiKey: true,
@@ -130,6 +137,7 @@ export const PROVIDER_DESCRIPTORS: Record<ProviderBrand, ProviderDescriptor> = {
   },
   xai: {
     id: 'xai',
+    supportsQuotaCooldown: true,
     supportsRequestScopedErrors: true,
     supportsName: false,
     supportsApiKey: true,
@@ -150,6 +158,7 @@ export const PROVIDER_DESCRIPTORS: Record<ProviderBrand, ProviderDescriptor> = {
   },
   claude: {
     id: 'claude',
+    supportsQuotaCooldown: true,
     supportsRequestScopedErrors: true,
     supportsName: false,
     supportsApiKey: true,
@@ -170,6 +179,7 @@ export const PROVIDER_DESCRIPTORS: Record<ProviderBrand, ProviderDescriptor> = {
   },
   vertex: {
     id: 'vertex',
+    supportsQuotaCooldown: true,
     supportsRequestScopedErrors: false,
     supportsName: false,
     supportsApiKey: true,
@@ -190,6 +200,7 @@ export const PROVIDER_DESCRIPTORS: Record<ProviderBrand, ProviderDescriptor> = {
   },
   mistral: {
     id: 'mistral',
+    supportsQuotaCooldown: false,
     supportsComment: true,
     supportsRequestScopedErrors: false,
     supportsName: false,
@@ -211,6 +222,7 @@ export const PROVIDER_DESCRIPTORS: Record<ProviderBrand, ProviderDescriptor> = {
   },
   opencode: {
     id: 'opencode',
+    supportsQuotaCooldown: false,
     supportsComment: true,
     supportsRequestScopedErrors: false,
     supportsName: false,
@@ -232,6 +244,7 @@ export const PROVIDER_DESCRIPTORS: Record<ProviderBrand, ProviderDescriptor> = {
   },
   openaiCompatibility: {
     id: 'openaiCompatibility',
+    supportsQuotaCooldown: true,
     supportsSystemContentAsString: true,
     supportsModelEndpoints: true,
     supportsRequestScopedErrors: true,
@@ -254,6 +267,7 @@ export const PROVIDER_DESCRIPTORS: Record<ProviderBrand, ProviderDescriptor> = {
   },
   apikeyFun: {
     id: 'apikeyFun',
+    supportsQuotaCooldown: true,
     supportsRequestScopedErrors: true,
     supportsName: false,
     supportsApiKey: true,
@@ -274,6 +288,7 @@ export const PROVIDER_DESCRIPTORS: Record<ProviderBrand, ProviderDescriptor> = {
   },
   fennoAI: {
     id: 'fennoAI',
+    supportsQuotaCooldown: true,
     supportsRequestScopedErrors: true,
     supportsName: false,
     supportsApiKey: true,
@@ -294,6 +309,7 @@ export const PROVIDER_DESCRIPTORS: Record<ProviderBrand, ProviderDescriptor> = {
   },
   qiniuCloud: {
     id: 'qiniuCloud',
+    supportsQuotaCooldown: true,
     supportsRequestScopedErrors: true,
     supportsName: false,
     supportsApiKey: true,
@@ -314,6 +330,7 @@ export const PROVIDER_DESCRIPTORS: Record<ProviderBrand, ProviderDescriptor> = {
   },
   aiCodeMirror: {
     id: 'aiCodeMirror',
+    supportsQuotaCooldown: true,
     supportsRequestScopedErrors: true,
     supportsName: false,
     supportsApiKey: true,
@@ -334,6 +351,7 @@ export const PROVIDER_DESCRIPTORS: Record<ProviderBrand, ProviderDescriptor> = {
   },
   kimi: {
     id: 'kimi',
+    supportsQuotaCooldown: false,
     supportsRequestScopedErrors: true,
     supportsName: false,
     supportsApiKey: true,

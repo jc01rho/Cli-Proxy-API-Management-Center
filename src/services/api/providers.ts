@@ -69,6 +69,8 @@ const serializeApiKeyEntry = (entry: ApiKeyEntry) => {
 const serializeRuntimePolicy = (config: ProviderRuntimePolicy, supportsErrors = true) => {
   const payload: Record<string, unknown> = {};
   if (config.requestRetry !== undefined) payload['request-retry'] = config.requestRetry;
+  if (config.quotaCooldownSeconds !== undefined)
+    payload['quota-cooldown-seconds'] = config.quotaCooldownSeconds;
   if (supportsErrors && config.requestScopedErrors !== undefined) {
     payload['request-scoped-errors'] = config.requestScopedErrors.map(serializeErrorRule);
   }
@@ -83,7 +85,12 @@ const applyPolicyIntent = (
   after: Record<string, unknown>
 ) => {
   if (!config.inheritFields) return;
-  for (const field of ['disable-cooling', 'request-retry', 'request-scoped-errors'] as const) {
+  for (const field of [
+    'disable-cooling',
+    'request-retry',
+    'quota-cooldown-seconds',
+    'request-scoped-errors',
+  ] as const) {
     if (config.inheritFields.includes(field)) {
       if (raw[field] === null) next[field] = null;
       else delete next[field];
@@ -418,6 +425,7 @@ const keySerializer = (family: ProviderFamily) =>
 const emptyOverride = (field: string): unknown => {
   if (['models', 'excluded-models', 'request-scoped-errors'].includes(field)) return [];
   if (field === 'request-retry') return -1;
+  if (field === 'quota-cooldown-seconds') return 0;
   if (['headers', 'cloak'].includes(field)) return {};
   if (['disable-cooling', 'websockets', 'disabled'].includes(field)) return false;
   if (['priority', 'weight'].includes(field)) return 0;

@@ -1381,6 +1381,7 @@ function ProviderFields({
             onChange={(value) => updateField('runtimePolicy', value)}
             disabled={mutating}
             supportsErrors={descriptor.supportsRequestScopedErrors}
+            supportsQuotaCooldown={descriptor.supportsQuotaCooldown}
           />
         </div>
       </FormSection>

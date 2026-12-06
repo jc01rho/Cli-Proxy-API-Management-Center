@@ -194,9 +194,12 @@ function setGuardedStringListInDoc(
   path: YamlPath,
   values: string[]
 ): void {
-  prepareParents(doc, path.slice(0, -1), true);
+  // Clearing a list that is absent must not create empty parent maps.
+  if (values.some((value) => value.trim()) || docHas(doc, path)) {
+    prepareParents(doc, path.slice(0, -1), true);
+  }
   const existing = doc.getIn(path, true);
-  if (isAlias(existing) || (isSeq(existing) && existing.anchor)) {
+  if (isAlias(existing) || ((isSeq(existing) || isScalar(existing)) && existing.anchor)) {
     throw new ConfigDraftConflictError(path, 'unsafe_yaml_structure');
   }
   if (existing !== undefined && !isSeq(existing) && !(isScalar(existing) && existing.value === null)) {

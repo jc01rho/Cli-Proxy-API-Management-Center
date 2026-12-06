@@ -54,6 +54,19 @@ describe('fork-only backend settings are editable in the config UI', () => {
     expect(() => draft.applyVisualChangesToYaml(anchored)).toThrow(ConfigDraftConflictError);
   });
 
+  test('refuses scalar edits under shared maps and does not create parents when clearing', () => {
+    const shared = 'routing: &r\n  session-affinity-promote-priority: false\nother: *r\n';
+    const draft = runVisualConfig(shared, [{ routingSessionAffinityPromotePriority: true }]);
+    expect(() => draft.applyVisualChangesToYaml(shared)).toThrow(ConfigDraftConflictError);
+
+    const emptied = runVisualConfig('port: 1\n', [{ kiroProxyUrls: ['x'] }, { kiroProxyUrls: [] }]);
+    expect(parseYaml(emptied.applyVisualChangesToYaml('port: 1\n'))).toEqual({ port: 1 });
+
+    const anchoredNull = 'routing:\n  fallback-allowed-models: &x\nother: *x\n';
+    const nulled = runVisualConfig(anchoredNull, [{ fallbackAllowedModels: ['a'] }]);
+    expect(() => nulled.applyVisualChangesToYaml(anchoredNull)).toThrow(ConfigDraftConflictError);
+  });
+
   test('reads and writes the backend v8 YAML paths, including lists', () => {
     const visual = runVisualConfig(
       'routing:\n  fallback-allowed-models: [gpt-5.5]\noauth:\n  providers:\n    kiro:\n      proxy-urls: [http://a:1]\n',

@@ -315,7 +315,7 @@ export type VisualConfigValues = {
   kiroProxyUrls: string[];
   kiroMaxInflight: string;
   responseHeaderTimeoutSeconds: string;
-  detailedApiErrorBodyLogFormat: string;
+  detailedApiErrorBodyLogFormat: '' | 'full' | 'summary';
   routingSessionAffinity: boolean;
   routingSessionAffinityTTL: string;
   wsAuth: boolean;

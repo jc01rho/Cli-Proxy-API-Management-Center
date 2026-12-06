@@ -8,6 +8,7 @@ import { ApiKeysField, ForkOnlyFields } from '@/features/config/components/field
 import { ApiKeysCardEditor } from '@/features/config/components/blocks/ApiKeysCardEditor';
 import { findConfigFieldById } from '@/features/config/searchIndex';
 import { parse as parseYaml } from 'yaml';
+import { ConfigDraftConflictError } from '@/services/api/configPatch';
 import { runVisualConfig } from './helpers/visualConfig';
 
 const translations = i18n.cloneInstance({ lng: 'en' });
@@ -40,6 +41,17 @@ describe('fork-only backend settings are editable in the config UI', () => {
       expect(markup.split(`id="cfg-field-${fieldId}"`)).toHaveLength(2);
       expect(findConfigFieldById(fieldId)?.sectionId).toBe('advanced');
     }
+  });
+
+  test('creates null parents and refuses shared YAML nodes for the new lists', () => {
+    const nullParent = runVisualConfig('routing:\n', [{ fallbackAllowedModels: ['m1'] }]);
+    expect(parseYaml(nullParent.applyVisualChangesToYaml('routing:\n'))).toEqual({
+      routing: { 'fallback-allowed-models': ['m1'] },
+    });
+
+    const anchored = 'routing:\n  fallback-allowed-models: &list [a]\nother: *list\n';
+    const draft = runVisualConfig(anchored, [{ fallbackAllowedModels: ['b'] }]);
+    expect(() => draft.applyVisualChangesToYaml(anchored)).toThrow(ConfigDraftConflictError);
   });
 
   test('reads and writes the backend v8 YAML paths, including lists', () => {

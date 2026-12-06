@@ -1429,6 +1429,48 @@
           "label": "Subagent session affinity",
           "hint": "Enabled by default; only effective when session affinity is enabled. Subagents inherit their parent's credential to reuse caches. Disable to distribute subagents across the credential pool for greater concurrency."
         },
+        "fallbackAllowedModels": {
+          "label": "Fallback allowed models",
+          "hint": "Restrict retry and fallback-chain failover to these requested models or aliases. Leave empty to allow fallback for every model."
+        },
+        "routingSessionAffinityPromotePriority": {
+          "label": "Promote sessions to higher priority",
+          "hint": "Move a pinned session back to a higher-priority credential as soon as one is available again. Ignored when session affinity is off or rebind-on is \"never\"."
+        },
+        "antigravityPrimaryHandoff": {
+          "label": "Antigravity primary handoff",
+          "hint": "Automatically demote the primary Antigravity credential and promote the next standby after 3 consecutive 401/403/502/503/504 failures."
+        },
+        "incognitoBrowser": {
+          "label": "Incognito login browser",
+          "hint": "Open social OAuth logins in a private browser window."
+        },
+        "clineFreeModelsOnly": {
+          "label": "Cline free models only",
+          "hint": "Limit the dynamic Cline catalog to the official recommended free feed, zero-price models, and :free IDs."
+        },
+        "kiroPreferredEndpoint": {
+          "label": "Kiro preferred endpoint",
+          "hint": "Preferred upstream endpoint for Kiro requests. Leave empty for the default."
+        },
+        "kiroProxyUrls": {
+          "label": "Kiro proxy chain",
+          "hint": "Ordered Kiro-only proxy URLs. A request-level or credential proxy-url overrides this chain."
+        },
+        "kiroMaxInflight": {
+          "label": "Kiro max in-flight requests",
+          "hint": "Concurrent generations allowed per Kiro account. 0 or empty uses the default (4)."
+        },
+        "responseHeaderTimeoutSeconds": {
+          "label": "Response header timeout (seconds)",
+          "hint": "Wait time for upstream response headers. Streaming bodies are not affected. 0 or empty uses the default."
+        },
+        "detailedApiErrorBodyLogFormat": {
+          "label": "Upstream error body log format",
+          "hint": "Format of warn/error logs for failed upstream API calls.",
+          "full": "Full body",
+          "summary": "Summary only"
+        },
         "saveCooldownStatus": {
           "label": "Persist cooldown status",
           "hint": "Save per-credential cooldown status in .cds files beside auth files. Disabled by default; otherwise status is kept only in memory."

@@ -1872,6 +1872,48 @@
           "label": "Session affinity cho subagent",
           "hint": "Mặc định bật; chỉ có hiệu lực khi session affinity được bật. Subagent kế thừa credential của cha để tái sử dụng cache. Tắt để phân bổ subagent trên toàn bộ pool credential nhằm tăng tính đồng thời."
         },
+        "fallbackAllowedModels": {
+          "label": "Model được phép dự phòng",
+          "hint": "Chỉ thử lại và chuyển dự phòng theo chuỗi cho các model (hoặc alias) này. Để trống để cho phép dự phòng với mọi model."
+        },
+        "routingSessionAffinityPromotePriority": {
+          "label": "Nâng phiên lên ưu tiên cao",
+          "hint": "Chuyển phiên đã ghim về thông tin xác thực ưu tiên cao hơn ngay khi nó khả dụng trở lại. Bị bỏ qua khi tắt gắn phiên hoặc rebind-on là \"never\"."
+        },
+        "antigravityPrimaryHandoff": {
+          "label": "Tự chuyển tài khoản chính Antigravity",
+          "hint": "Sau 3 lỗi 401/403/502/503/504 liên tiếp, hạ tài khoản Antigravity chính và nâng tài khoản dự phòng kế tiếp."
+        },
+        "incognitoBrowser": {
+          "label": "Đăng nhập bằng cửa sổ ẩn danh",
+          "hint": "Mở đăng nhập OAuth mạng xã hội trong cửa sổ trình duyệt riêng tư."
+        },
+        "clineFreeModelsOnly": {
+          "label": "Chỉ model miễn phí của Cline",
+          "hint": "Giới hạn danh mục Cline động ở danh sách miễn phí đề xuất chính thức, model giá bằng 0 và ID :free."
+        },
+        "kiroPreferredEndpoint": {
+          "label": "Endpoint ưu tiên của Kiro",
+          "hint": "Endpoint upstream ưu tiên cho yêu cầu Kiro. Để trống để dùng mặc định."
+        },
+        "kiroProxyUrls": {
+          "label": "Chuỗi proxy Kiro",
+          "hint": "Danh sách URL proxy chỉ dành cho Kiro theo thứ tự. proxy-url cấp yêu cầu hoặc thông tin xác thực sẽ ghi đè."
+        },
+        "kiroMaxInflight": {
+          "label": "Số yêu cầu Kiro đồng thời tối đa",
+          "hint": "Số lượt sinh đồng thời cho mỗi tài khoản Kiro. 0 hoặc để trống dùng mặc định (4)."
+        },
+        "responseHeaderTimeoutSeconds": {
+          "label": "Thời gian chờ header phản hồi (giây)",
+          "hint": "Thời gian chờ header phản hồi upstream. Không ảnh hưởng đến phần thân luồng. 0 hoặc để trống dùng mặc định."
+        },
+        "detailedApiErrorBodyLogFormat": {
+          "label": "Định dạng log thân lỗi upstream",
+          "hint": "Định dạng thân của log cảnh báo/lỗi khi gọi API upstream thất bại.",
+          "full": "Toàn bộ thân",
+          "summary": "Chỉ tóm tắt"
+        },
         "saveCooldownStatus": {
           "label": "Lưu trữ bền vững trạng thái cooldown",
           "hint": "Lưu trạng thái cooldown của từng credential vào các file .cds cạnh file xác thực. Mặc định tắt; nếu tắt trạng thái chỉ được giữ trong bộ nhớ."

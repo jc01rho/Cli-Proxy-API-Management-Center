@@ -1381,6 +1381,48 @@
           "label": "Alt Ajan Oturum Yakınlığı",
           "hint": "Varsayılan Etkin. Yalnızca Oturum Yakınlığı Açıkken Etkilidir. Alt Ajanlar Önbellekleri Yeniden Kullanmak için Üstlerinin Kimlik Bilgisini Devralır. Daha Fazla Eşzamanlılık için Alt Ajanları Kimlik Bilgisi Havuzuna Dağıtmak Üzere Kapat."
         },
+        "fallbackAllowedModels": {
+          "label": "Fallback izinli modeller",
+          "hint": "Yeniden deneme ve fallback zinciri yük devri yalnızca bu istenen modeller veya takma adlar için uygulanır. Boş bırakılırsa tüm modellerde fallback açıktır."
+        },
+        "routingSessionAffinityPromotePriority": {
+          "label": "Oturumları üst önceliğe taşı",
+          "hint": "Sabitlenmiş oturumu, daha yüksek öncelikli kimlik bilgisi yeniden kullanılabilir olur olmaz ona geri taşır. Oturum benzeşimi kapalıysa veya rebind-on \"never\" ise yok sayılır."
+        },
+        "antigravityPrimaryHandoff": {
+          "label": "Antigravity ana hesap devri",
+          "hint": "Ana Antigravity kimlik bilgisinde art arda 3 kez 401/403/502/503/504 oluşursa onu düşürür ve sıradaki yedeği yükseltir."
+        },
+        "incognitoBrowser": {
+          "label": "Gizli pencerede giriş",
+          "hint": "Sosyal OAuth girişlerini gizli tarayıcı penceresinde açar."
+        },
+        "clineFreeModelsOnly": {
+          "label": "Yalnızca Cline ücretsiz modelleri",
+          "hint": "Dinamik Cline kataloğunu resmi önerilen ücretsiz liste, sıfır fiyatlı modeller ve :free kimlikleriyle sınırlar."
+        },
+        "kiroPreferredEndpoint": {
+          "label": "Kiro tercih edilen uç nokta",
+          "hint": "Kiro istekleri için tercih edilen yukarı akış uç noktası. Boş bırakılırsa varsayılan kullanılır."
+        },
+        "kiroProxyUrls": {
+          "label": "Kiro proxy zinciri",
+          "hint": "Yalnızca Kiro için sıralı proxy URL’leri. İstek veya kimlik bilgisi düzeyindeki proxy-url bu zinciri geçersiz kılar."
+        },
+        "kiroMaxInflight": {
+          "label": "Kiro azami eşzamanlı istek",
+          "hint": "Kiro hesabı başına izin verilen eşzamanlı üretim sayısı. 0 veya boş varsayılanı (4) kullanır."
+        },
+        "responseHeaderTimeoutSeconds": {
+          "label": "Yanıt başlığı zaman aşımı (sn)",
+          "hint": "Yukarı akış yanıt başlıklarını bekleme süresi. Akış gövdesini etkilemez. 0 veya boş varsayılanı kullanır."
+        },
+        "detailedApiErrorBodyLogFormat": {
+          "label": "Yukarı akış hata gövdesi log biçimi",
+          "hint": "Başarısız yukarı akış API çağrılarında uyarı/hata loglarının gövde biçimi.",
+          "full": "Tam gövde",
+          "summary": "Yalnızca özet"
+        },
         "saveCooldownStatus": {
           "label": "Soğuma Durumunu Kalıcı Tut",
           "hint": "Kimlik Bilgisi Başına Soğuma Durumunu Kimlik Dosyalarının Yanındaki .cds Dosyalarına Kaydet. Varsayılan Kapalı. Aksi Halde Durum Yalnızca Bellekte Tutulur."

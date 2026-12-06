@@ -2114,6 +2114,11 @@ function getNextDirtyFields(
       areStringArraysEqual(nextValues.fallbackChain, baselineValues.fallbackChain)
     );
   }
+  for (const field of ['fallbackAllowedModels', 'kiroProxyUrls'] as const) {
+    if (Object.prototype.hasOwnProperty.call(patch, field)) {
+      updateDirty(field, areStringArraysEqual(nextValues[field], baselineValues[field]));
+    }
+  }
   if (Object.prototype.hasOwnProperty.call(patch, 'fallbackModels')) {
     updateDirty(
       'fallbackModels',
@@ -2498,6 +2503,8 @@ function parseVisualValuesFromYaml(yamlContent: string): VisualConfigValues {
       : [],
     fallbackMaxDepth:
       routing?.['fallback-max-depth'] != null ? String(routing['fallback-max-depth']) : '',
+    fallbackAllowedModels: parseStringList(routing?.['fallback-allowed-models']),
+    kiroProxyUrls: parseStringList(asRecord(v8OauthProviders?.['kiro'])?.['proxy-urls']),
     oauthEndpointOverrides: parseOauthEndpointOverrides(v8Oauth?.['endpoint-overrides']),
 
     streaming: {
@@ -3306,6 +3313,20 @@ export function useVisualConfig() {
             setIntFromStringInDoc(doc, ['routing', 'fallback-max-depth'], values.fallbackMaxDepth);
           }
           deleteIfMapEmpty(doc, ['routing']);
+        }
+        if (dirtyFields.has('fallbackAllowedModels')) {
+          setStringListInDoc(
+            doc,
+            ['routing', 'fallback-allowed-models'],
+            values.fallbackAllowedModels
+          );
+        }
+        if (dirtyFields.has('kiroProxyUrls')) {
+          setStringListInDoc(
+            doc,
+            ['oauth', 'providers', 'kiro', 'proxy-urls'],
+            values.kiroProxyUrls
+          );
         }
         const nextYaml = serializeConfigHead(doc, first);
         const headYaml = dirtyFields.has('keeperExport')

@@ -53,6 +53,8 @@ export type VisualConfigFieldPath =
   | 'codexLiveMediaRelayUDPPortMin'
   | 'codexLiveMediaRelayUDPPortMax'
   | 'codexLiveMediaRelayICEServers'
+  | 'kiroMaxInflight'
+  | 'responseHeaderTimeoutSeconds'
   | 'port'
   | 'errorLogsMaxFiles'
   | 'logsMaxTotalSizeMb'
@@ -304,6 +306,16 @@ export type VisualConfigValues = {
   fallbackModels: Record<string, string>;
   fallbackChain: string[];
   fallbackMaxDepth: string;
+  fallbackAllowedModels: string[];
+  routingSessionAffinityPromotePriority: boolean;
+  antigravityPrimaryHandoff: boolean;
+  incognitoBrowser: boolean;
+  clineFreeModelsOnly: boolean;
+  kiroPreferredEndpoint: string;
+  kiroProxyUrls: string[];
+  kiroMaxInflight: string;
+  responseHeaderTimeoutSeconds: string;
+  detailedApiErrorBodyLogFormat: string;
   routingSessionAffinity: boolean;
   routingSessionAffinityTTL: string;
   wsAuth: boolean;
@@ -437,6 +449,16 @@ export const DEFAULT_VISUAL_VALUES: VisualConfigValues = {
   fallbackModels: {},
   fallbackChain: [],
   fallbackMaxDepth: '',
+  fallbackAllowedModels: [],
+  routingSessionAffinityPromotePriority: false,
+  antigravityPrimaryHandoff: false,
+  incognitoBrowser: false,
+  clineFreeModelsOnly: false,
+  kiroPreferredEndpoint: '',
+  kiroProxyUrls: [],
+  kiroMaxInflight: '',
+  responseHeaderTimeoutSeconds: '',
+  detailedApiErrorBodyLogFormat: '',
   routingSessionAffinity: false,
   routingSessionAffinityTTL: '',
   wsAuth: true,

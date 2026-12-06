@@ -1436,6 +1436,48 @@
           "label": "子代理会话亲和性",
           "hint": "默认开启，仅在启用会话亲和性时生效。子代理继承父会话的凭证以复用缓存；关闭后通过凭证池分散子代理请求，提高并发能力。"
         },
+        "fallbackAllowedModels": {
+          "label": "允许回退的模型",
+          "hint": "仅当请求这些模型（或别名）时才启用重试与回退链故障转移。留空则对所有模型启用回退。"
+        },
+        "routingSessionAffinityPromotePriority": {
+          "label": "会话提升至高优先级",
+          "hint": "一旦更高优先级的凭证重新可用，就把已绑定的会话切回该凭证。会话亲和关闭或 rebind-on 为 \"never\" 时忽略。"
+        },
+        "antigravityPrimaryHandoff": {
+          "label": "Antigravity 主账号自动切换",
+          "hint": "主 Antigravity 凭证连续 3 次出现 401/403/502/503/504 后，自动降级并提升下一个备用凭证。"
+        },
+        "incognitoBrowser": {
+          "label": "无痕窗口登录",
+          "hint": "在无痕（隐私）浏览器窗口中打开社交 OAuth 登录。"
+        },
+        "clineFreeModelsOnly": {
+          "label": "仅限 Cline 免费模型",
+          "hint": "将动态 Cline 目录限制为官方推荐的免费列表、零价格模型以及 :free ID。"
+        },
+        "kiroPreferredEndpoint": {
+          "label": "Kiro 首选端点",
+          "hint": "Kiro 请求使用的首选上游端点。留空使用默认值。"
+        },
+        "kiroProxyUrls": {
+          "label": "Kiro 代理链",
+          "hint": "按顺序列出仅用于 Kiro 的代理 URL。请求级或凭证级 proxy-url 会覆盖该链。"
+        },
+        "kiroMaxInflight": {
+          "label": "Kiro 最大并发请求数",
+          "hint": "每个 Kiro 账号允许的并发生成数。0 或留空使用默认值（4）。"
+        },
+        "responseHeaderTimeoutSeconds": {
+          "label": "响应头超时（秒）",
+          "hint": "等待上游响应头的时间，不影响流式响应体。0 或留空使用默认值。"
+        },
+        "detailedApiErrorBodyLogFormat": {
+          "label": "上游错误体日志格式",
+          "hint": "上游 API 调用失败时警告/错误日志的正文格式。",
+          "full": "完整正文",
+          "summary": "仅摘要"
+        },
         "saveCooldownStatus": {
           "label": "持久化冷却状态",
           "hint": "将各凭证的冷却状态保存到认证文件旁的 .cds 文件。默认关闭，关闭时仅在内存中保存状态。"

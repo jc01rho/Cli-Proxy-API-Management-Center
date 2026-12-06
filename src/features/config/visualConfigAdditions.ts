@@ -151,6 +151,43 @@ export const ADDITION_FIELDS = [
     path: 'oauth.providers.codex.live-media-relay.udp-port-max'.split('.'),
     kind: 'integer',
   },
+  // Fork-only settings; v8 paths come from the legacy->v8 table in backend config_v8.go.
+  {
+    key: 'routingSessionAffinityPromotePriority',
+    path: 'routing.session-affinity-promote-priority'.split('.'),
+    kind: 'boolean',
+  },
+  {
+    key: 'antigravityPrimaryHandoff',
+    path: 'oauth.providers.antigravity.primary-handoff'.split('.'),
+    kind: 'boolean',
+  },
+  { key: 'incognitoBrowser', path: 'oauth.incognito-browser'.split('.'), kind: 'boolean' },
+  {
+    key: 'clineFreeModelsOnly',
+    path: 'oauth.providers.cline.free-models-only'.split('.'),
+    kind: 'boolean',
+  },
+  {
+    key: 'kiroPreferredEndpoint',
+    path: 'oauth.providers.kiro.preferred-endpoint'.split('.'),
+    kind: 'string',
+  },
+  {
+    key: 'kiroMaxInflight',
+    path: 'oauth.providers.kiro.max-inflight'.split('.'),
+    kind: 'integer',
+  },
+  {
+    key: 'responseHeaderTimeoutSeconds',
+    path: 'requests.response-header-timeout-seconds'.split('.'),
+    kind: 'integer',
+  },
+  {
+    key: 'detailedApiErrorBodyLogFormat',
+    path: 'observability.logs.detailed-api-error-body-log-format'.split('.'),
+    kind: 'string',
+  },
 ] as const;
 export const ICE_KEY = 'codexLiveMediaRelayICEServers';
 export const ICE_PATH = ['oauth', 'providers', 'codex', 'live-media-relay', 'ice-servers'];
@@ -385,6 +422,8 @@ export function validateVisualAdditions(
     codexLiveMediaRelayUDPPortMin: undefined,
     codexLiveMediaRelayUDPPortMax: undefined,
     codexLiveMediaRelayICEServers: undefined,
+    kiroMaxInflight: undefined,
+    responseHeaderTimeoutSeconds: undefined,
   };
   for (const key of catalogFields) {
     if ((!dirtyFields || dirtyFields.has(key)) && !validCatalogSource(values[key])) {

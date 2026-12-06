@@ -61,7 +61,12 @@ export function SectionAdvanced({
       title={t('config_management.visual.sections.advanced.title')}
       animateIn={animateIn}
     >
-      <ForkOnlyFields values={values} disabled={disabled} onChange={onChange} />
+      <ForkOnlyFields
+        values={values}
+        disabled={disabled}
+        onChange={onChange}
+        validationErrors={validationErrors}
+      />
       {/* 系统页「更新模型目录」旁的链接深链到 modelCatalog；这里是三个来源唯一的编辑处。 */}
       <SettingList
         title={t('config_management.visual.additions.modelCatalogs.title')}

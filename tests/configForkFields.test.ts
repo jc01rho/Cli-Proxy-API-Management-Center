@@ -7,10 +7,72 @@ import { DEFAULT_VISUAL_VALUES, type VisualConfigValues } from '@/types/visualCo
 import { ApiKeysField, ForkOnlyFields } from '@/features/config/components/fields/sharedFields';
 import { ApiKeysCardEditor } from '@/features/config/components/blocks/ApiKeysCardEditor';
 import { findConfigFieldById } from '@/features/config/searchIndex';
+import { parse as parseYaml } from 'yaml';
+import { runVisualConfig } from './helpers/visualConfig';
 
 const translations = i18n.cloneInstance({ lng: 'en' });
 const render = (element: ReactElement) =>
   renderToStaticMarkup(createElement(I18nextProvider, { i18n: translations }, element));
+
+describe('fork-only backend settings are editable in the config UI', () => {
+  const forkFieldIds = [
+    'fallbackAllowedModels',
+    'routingSessionAffinityPromotePriority',
+    'antigravityPrimaryHandoff',
+    'incognitoBrowser',
+    'clineFreeModelsOnly',
+    'kiroPreferredEndpoint',
+    'kiroProxyUrls',
+    'kiroMaxInflight',
+    'responseHeaderTimeoutSeconds',
+    'detailedApiErrorBodyLogFormat',
+  ];
+
+  test('renders one anchor per fork setting in the advanced section', () => {
+    const markup = render(
+      createElement(ForkOnlyFields, {
+        values: DEFAULT_VISUAL_VALUES,
+        disabled: false,
+        onChange: () => {},
+      })
+    );
+    for (const fieldId of forkFieldIds) {
+      expect(markup.split(`id="cfg-field-${fieldId}"`)).toHaveLength(2);
+      expect(findConfigFieldById(fieldId)?.sectionId).toBe('advanced');
+    }
+  });
+
+  test('reads and writes the backend v8 YAML paths, including lists', () => {
+    const visual = runVisualConfig(
+      'routing:\n  fallback-allowed-models: [gpt-5.5]\noauth:\n  providers:\n    kiro:\n      proxy-urls: [http://a:1]\n',
+      []
+    );
+    expect(visual.visualValues.fallbackAllowedModels).toEqual(['gpt-5.5']);
+    expect(visual.visualValues.kiroProxyUrls).toEqual(['http://a:1']);
+
+    const edited = runVisualConfig('', [
+      {
+        fallbackAllowedModels: ['claude-opus-4'],
+        kiroProxyUrls: ['http://b:2'],
+        routingSessionAffinityPromotePriority: true,
+        incognitoBrowser: true,
+        kiroMaxInflight: '2',
+        detailedApiErrorBodyLogFormat: 'summary',
+      },
+    ]);
+    expect(parseYaml(edited.applyVisualChangesToYaml(''))).toEqual({
+      routing: {
+        'fallback-allowed-models': ['claude-opus-4'],
+        'session-affinity-promote-priority': true,
+      },
+      oauth: {
+        'incognito-browser': true,
+        providers: { kiro: { 'proxy-urls': ['http://b:2'], 'max-inflight': 2 } },
+      },
+      observability: { logs: { 'detailed-api-error-body-log-format': 'summary' } },
+    });
+  });
+});
 
 describe('fork settings in the setting-row layout', () => {
   test('preserves all eight advanced search anchors and populated fallback values', () => {

@@ -1436,6 +1436,48 @@
           "label": "子代理工作階段親和性",
           "hint": "預設開啟，僅在啟用工作階段親和性時生效。子代理繼承父工作階段的憑證以重用快取；關閉後透過憑證池分散子代理請求，提高並行能力。"
         },
+        "fallbackAllowedModels": {
+          "label": "允許回退的模型",
+          "hint": "僅當請求這些模型（或別名）時才啟用重試與回退鏈故障轉移。留空則對所有模型啟用回退。"
+        },
+        "routingSessionAffinityPromotePriority": {
+          "label": "工作階段提升至高優先級",
+          "hint": "一旦更高優先級的憑證重新可用，就把已綁定的工作階段切回該憑證。工作階段親和關閉或 rebind-on 為 \"never\" 時忽略。"
+        },
+        "antigravityPrimaryHandoff": {
+          "label": "Antigravity 主帳號自動切換",
+          "hint": "主 Antigravity 憑證連續 3 次出現 401/403/502/503/504 後，自動降級並提升下一個備用憑證。"
+        },
+        "incognitoBrowser": {
+          "label": "無痕視窗登入",
+          "hint": "在無痕（隱私）瀏覽器視窗中開啟社群 OAuth 登入。"
+        },
+        "clineFreeModelsOnly": {
+          "label": "僅限 Cline 免費模型",
+          "hint": "將動態 Cline 目錄限制為官方推薦的免費清單、零價格模型以及 :free ID。"
+        },
+        "kiroPreferredEndpoint": {
+          "label": "Kiro 偏好端點",
+          "hint": "Kiro 請求使用的偏好上游端點。留空使用預設值。"
+        },
+        "kiroProxyUrls": {
+          "label": "Kiro 代理鏈",
+          "hint": "依序列出僅用於 Kiro 的代理 URL。請求層級或憑證層級的 proxy-url 會覆蓋此鏈。"
+        },
+        "kiroMaxInflight": {
+          "label": "Kiro 最大並行請求數",
+          "hint": "每個 Kiro 帳號允許的並行生成數。0 或留空使用預設值（4）。"
+        },
+        "responseHeaderTimeoutSeconds": {
+          "label": "回應標頭逾時（秒）",
+          "hint": "等待上游回應標頭的時間，不影響串流回應本文。0 或留空使用預設值。"
+        },
+        "detailedApiErrorBodyLogFormat": {
+          "label": "上游錯誤本文日誌格式",
+          "hint": "上游 API 呼叫失敗時警告/錯誤日誌的本文格式。",
+          "full": "完整本文",
+          "summary": "僅摘要"
+        },
         "saveCooldownStatus": {
           "label": "持久保存冷卻狀態",
           "hint": "將各憑證的冷卻狀態儲存至驗證檔案旁的 .cds 檔案。預設關閉，關閉時僅在記憶體中保存狀態。"

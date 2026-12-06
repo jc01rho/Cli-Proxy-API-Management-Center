@@ -1381,6 +1381,48 @@
           "label": "서브에이전트 세션 어피니티",
           "hint": "기본적으로 활성화되어 있으며 세션 어피니티가 활성화된 경우에만 적용됩니다. 서브에이전트는 캐시를 재사용하기 위해 부모의 자격 증명을 상속합니다. 더 높은 동시성을 위해 자격 증명 풀 전체에 서브에이전트를 분산하려면 비활성화하세요."
         },
+        "fallbackAllowedModels": {
+          "label": "폴백 허용 모델",
+          "hint": "이 모델(또는 별칭)로 요청한 경우에만 재시도와 폴백 체인 장애 조치를 적용합니다. 비워 두면 모든 모델에 폴백이 적용됩니다."
+        },
+        "routingSessionAffinityPromotePriority": {
+          "label": "세션을 상위 우선순위로 복귀",
+          "hint": "고정된 세션을 상위 우선순위 자격 증명이 다시 사용 가능해지는 즉시 그쪽으로 되돌립니다. 세션 고정이 꺼져 있거나 rebind-on이 \"never\"이면 무시됩니다."
+        },
+        "antigravityPrimaryHandoff": {
+          "label": "Antigravity 기본 계정 자동 전환",
+          "hint": "기본 Antigravity 자격 증명에서 401/403/502/503/504가 3회 연속 발생하면 해당 계정을 내리고 다음 대기 계정을 올립니다."
+        },
+        "incognitoBrowser": {
+          "label": "시크릿 창으로 로그인",
+          "hint": "소셜 OAuth 로그인을 시크릿(비공개) 브라우저 창에서 엽니다."
+        },
+        "clineFreeModelsOnly": {
+          "label": "Cline 무료 모델만 사용",
+          "hint": "동적 Cline 카탈로그를 공식 추천 무료 목록, 무료 가격 모델, :free ID로 제한합니다."
+        },
+        "kiroPreferredEndpoint": {
+          "label": "Kiro 우선 엔드포인트",
+          "hint": "Kiro 요청에 사용할 우선 업스트림 엔드포인트입니다. 비워 두면 기본값을 사용합니다."
+        },
+        "kiroProxyUrls": {
+          "label": "Kiro 프록시 체인",
+          "hint": "Kiro 전용 프록시 URL을 순서대로 지정합니다. 요청 또는 자격 증명의 proxy-url이 있으면 그 값이 우선합니다."
+        },
+        "kiroMaxInflight": {
+          "label": "Kiro 최대 동시 요청 수",
+          "hint": "Kiro 계정당 동시에 허용할 생성 요청 수입니다. 0 또는 빈 값이면 기본값(4)을 사용합니다."
+        },
+        "responseHeaderTimeoutSeconds": {
+          "label": "응답 헤더 대기 시간 (초)",
+          "hint": "업스트림 응답 헤더를 기다리는 시간입니다. 스트리밍 본문에는 영향이 없습니다. 0 또는 빈 값이면 기본값을 사용합니다."
+        },
+        "detailedApiErrorBodyLogFormat": {
+          "label": "업스트림 오류 본문 로그 형식",
+          "hint": "업스트림 API 호출 실패 시 경고/오류 로그의 본문 형식입니다.",
+          "full": "전체 본문",
+          "summary": "요약만"
+        },
         "saveCooldownStatus": {
           "label": "쿨다운 상태 영속화",
           "hint": "자격 증명별 쿨다운 상태를 인증 파일 옆의 .cds 파일에 저장합니다. 기본값은 비활성화이며, 비활성화 시 상태는 메모리에만 유지됩니다."

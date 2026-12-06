@@ -11,9 +11,10 @@ import {
   TokenThresholdRulesEditor,
 } from '@/components/config/VisualConfigEditorBlocks';
 import { Input } from '@/components/ui/Input';
-import type { VisualConfigValues } from '@/types/visualConfig';
+import type { VisualConfigValidationErrors, VisualConfigValues } from '@/types/visualConfig';
 import { SPONSORS } from '../../sponsors';
 import { ApiKeysCardEditor } from '../blocks/ApiKeysCardEditor';
+import { getValidationMessage } from '../blocks/shared';
 import {
   BlockSetting,
   SelectSetting,
@@ -155,8 +156,14 @@ export function LoggingToFileToggle({ values, disabled, onChange, wide }: Shared
   );
 }
 
-export function ForkOnlyFields({ values, disabled, onChange }: SharedFieldProps) {
+export function ForkOnlyFields({
+  values,
+  disabled,
+  onChange,
+  validationErrors,
+}: SharedFieldProps & { validationErrors?: VisualConfigValidationErrors }) {
   const { t } = useTranslation();
+  const additions = (key: string) => `config_management.visual.additions.${key}`;
 
   return (
     <SettingList>
@@ -235,6 +242,119 @@ export function ForkOnlyFields({ values, disabled, onChange }: SharedFieldProps)
         value={values.fallbackMaxDepth}
         disabled={disabled}
         onChange={(fallbackMaxDepth) => onChange({ fallbackMaxDepth })}
+      />
+
+      <BlockSetting
+        fieldId="fallbackAllowedModels"
+        label={t(additions('fallbackAllowedModels.label'))}
+        description={t(additions('fallbackAllowedModels.hint'))}
+      >
+        <StringListEditor
+          value={values.fallbackAllowedModels}
+          disabled={disabled}
+          onChange={(fallbackAllowedModels) => onChange({ fallbackAllowedModels })}
+        />
+      </BlockSetting>
+
+      <ToggleSetting
+        fieldId="routingSessionAffinityPromotePriority"
+        label={t(additions('routingSessionAffinityPromotePriority.label'))}
+        description={t(additions('routingSessionAffinityPromotePriority.hint'))}
+        checked={values.routingSessionAffinityPromotePriority}
+        disabled={disabled}
+        onChange={(routingSessionAffinityPromotePriority) =>
+          onChange({ routingSessionAffinityPromotePriority })
+        }
+      />
+
+      <ToggleSetting
+        fieldId="antigravityPrimaryHandoff"
+        label={t(additions('antigravityPrimaryHandoff.label'))}
+        description={t(additions('antigravityPrimaryHandoff.hint'))}
+        checked={values.antigravityPrimaryHandoff}
+        disabled={disabled}
+        onChange={(antigravityPrimaryHandoff) => onChange({ antigravityPrimaryHandoff })}
+      />
+
+      <ToggleSetting
+        fieldId="incognitoBrowser"
+        label={t(additions('incognitoBrowser.label'))}
+        description={t(additions('incognitoBrowser.hint'))}
+        checked={values.incognitoBrowser}
+        disabled={disabled}
+        onChange={(incognitoBrowser) => onChange({ incognitoBrowser })}
+      />
+
+      <ToggleSetting
+        fieldId="clineFreeModelsOnly"
+        label={t(additions('clineFreeModelsOnly.label'))}
+        description={t(additions('clineFreeModelsOnly.hint'))}
+        checked={values.clineFreeModelsOnly}
+        disabled={disabled}
+        onChange={(clineFreeModelsOnly) => onChange({ clineFreeModelsOnly })}
+      />
+
+      <TextSetting
+        fieldId="kiroPreferredEndpoint"
+        label={t(additions('kiroPreferredEndpoint.label'))}
+        description={t(additions('kiroPreferredEndpoint.hint'))}
+        placeholder="codewhisperer"
+        value={values.kiroPreferredEndpoint}
+        disabled={disabled}
+        onChange={(kiroPreferredEndpoint) => onChange({ kiroPreferredEndpoint })}
+      />
+
+      <BlockSetting
+        fieldId="kiroProxyUrls"
+        label={t(additions('kiroProxyUrls.label'))}
+        description={t(additions('kiroProxyUrls.hint'))}
+      >
+        <StringListEditor
+          value={values.kiroProxyUrls}
+          disabled={disabled}
+          onChange={(kiroProxyUrls) => onChange({ kiroProxyUrls })}
+        />
+      </BlockSetting>
+
+      <TextSetting
+        fieldId="kiroMaxInflight"
+        size="sm"
+        type="number"
+        min={0}
+        placeholder="4"
+        label={t(additions('kiroMaxInflight.label'))}
+        description={t(additions('kiroMaxInflight.hint'))}
+        value={values.kiroMaxInflight}
+        disabled={disabled}
+        onChange={(kiroMaxInflight) => onChange({ kiroMaxInflight })}
+        error={getValidationMessage(t, validationErrors?.kiroMaxInflight)}
+      />
+
+      <TextSetting
+        fieldId="responseHeaderTimeoutSeconds"
+        size="sm"
+        type="number"
+        min={0}
+        placeholder="0"
+        label={t(additions('responseHeaderTimeoutSeconds.label'))}
+        description={t(additions('responseHeaderTimeoutSeconds.hint'))}
+        value={values.responseHeaderTimeoutSeconds}
+        disabled={disabled}
+        onChange={(responseHeaderTimeoutSeconds) => onChange({ responseHeaderTimeoutSeconds })}
+        error={getValidationMessage(t, validationErrors?.responseHeaderTimeoutSeconds)}
+      />
+
+      <SelectSetting
+        fieldId="detailedApiErrorBodyLogFormat"
+        label={t(additions('detailedApiErrorBodyLogFormat.label'))}
+        description={t(additions('detailedApiErrorBodyLogFormat.hint'))}
+        value={values.detailedApiErrorBodyLogFormat === 'summary' ? 'summary' : 'full'}
+        options={[
+          { value: 'full', label: t(additions('detailedApiErrorBodyLogFormat.full')) },
+          { value: 'summary', label: t(additions('detailedApiErrorBodyLogFormat.summary')) },
+        ]}
+        disabled={disabled}
+        onChange={(detailedApiErrorBodyLogFormat) => onChange({ detailedApiErrorBodyLogFormat })}
       />
 
       <BlockSetting

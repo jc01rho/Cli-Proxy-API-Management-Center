@@ -188,6 +188,26 @@ function setStringListInDoc(doc: YamlDocument, path: YamlPath, values: string[])
   if (docHas(doc, path)) deletePathInDoc(doc, path);
 }
 
+/** Replace a list at a guarded path: create missing parents, refuse aliased/anchored shapes. */
+function setGuardedStringListInDoc(
+  doc: YamlDocument,
+  path: YamlPath,
+  values: string[]
+): void {
+  // Clearing a list that is absent must not create empty parent maps.
+  if (values.some((value) => value.trim()) || docHas(doc, path)) {
+    prepareParents(doc, path.slice(0, -1), true);
+  }
+  const existing = doc.getIn(path, true);
+  if (isAlias(existing) || ((isSeq(existing) || isScalar(existing)) && existing.anchor)) {
+    throw new ConfigDraftConflictError(path, 'unsafe_yaml_structure');
+  }
+  if (existing !== undefined && !isSeq(existing) && !(isScalar(existing) && existing.value === null)) {
+    throw new ConfigDraftConflictError(path, 'unsafe_yaml_structure');
+  }
+  setStringListInDoc(doc, path, values);
+}
+
 function writeClientKeys(doc: YamlDocument, keys: string[]): void {
   const path = ['access', 'api-keys'];
   if (!keys.length) {
@@ -3315,14 +3335,14 @@ export function useVisualConfig() {
           deleteIfMapEmpty(doc, ['routing']);
         }
         if (dirtyFields.has('fallbackAllowedModels')) {
-          setStringListInDoc(
+          setGuardedStringListInDoc(
             doc,
             ['routing', 'fallback-allowed-models'],
             values.fallbackAllowedModels
           );
         }
         if (dirtyFields.has('kiroProxyUrls')) {
-          setStringListInDoc(
+          setGuardedStringListInDoc(
             doc,
             ['oauth', 'providers', 'kiro', 'proxy-urls'],
             values.kiroProxyUrls

@@ -1399,7 +1399,7 @@
         },
         "clineFreeModelsOnly": {
           "label": "Cline 무료 모델만 사용",
-          "hint": "동적 Cline 카탈로그를 공식 추천 무료 목록, 무료 가격 모델, :free ID로 제한합니다."
+          "hint": "동적 Cline 카탈로그를 공식 추천 무료 목록, 가격이 0인 모델, :free ID로 제한합니다."
         },
         "kiroPreferredEndpoint": {
           "label": "Kiro 우선 엔드포인트",

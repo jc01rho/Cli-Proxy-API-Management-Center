@@ -8,6 +8,7 @@ import { ApiKeysField, ForkOnlyFields } from '@/features/config/components/field
 import { ApiKeysCardEditor } from '@/features/config/components/blocks/ApiKeysCardEditor';
 import { findConfigFieldById } from '@/features/config/searchIndex';
 import { parse as parseYaml } from 'yaml';
+import { ConfigDraftConflictError } from '@/services/api/configPatch';
 import { runVisualConfig } from './helpers/visualConfig';
 
 const translations = i18n.cloneInstance({ lng: 'en' });
@@ -40,6 +41,30 @@ describe('fork-only backend settings are editable in the config UI', () => {
       expect(markup.split(`id="cfg-field-${fieldId}"`)).toHaveLength(2);
       expect(findConfigFieldById(fieldId)?.sectionId).toBe('advanced');
     }
+  });
+
+  test('creates null parents and refuses shared YAML nodes for the new lists', () => {
+    const nullParent = runVisualConfig('routing:\n', [{ fallbackAllowedModels: ['m1'] }]);
+    expect(parseYaml(nullParent.applyVisualChangesToYaml('routing:\n'))).toEqual({
+      routing: { 'fallback-allowed-models': ['m1'] },
+    });
+
+    const anchored = 'routing:\n  fallback-allowed-models: &list [a]\nother: *list\n';
+    const draft = runVisualConfig(anchored, [{ fallbackAllowedModels: ['b'] }]);
+    expect(() => draft.applyVisualChangesToYaml(anchored)).toThrow(ConfigDraftConflictError);
+  });
+
+  test('refuses scalar edits under shared maps and does not create parents when clearing', () => {
+    const shared = 'routing: &r\n  session-affinity-promote-priority: false\nother: *r\n';
+    const draft = runVisualConfig(shared, [{ routingSessionAffinityPromotePriority: true }]);
+    expect(() => draft.applyVisualChangesToYaml(shared)).toThrow(ConfigDraftConflictError);
+
+    const emptied = runVisualConfig('port: 1\n', [{ kiroProxyUrls: ['x'] }, { kiroProxyUrls: [] }]);
+    expect(parseYaml(emptied.applyVisualChangesToYaml('port: 1\n'))).toEqual({ port: 1 });
+
+    const anchoredNull = 'routing:\n  fallback-allowed-models: &x\nother: *x\n';
+    const nulled = runVisualConfig(anchoredNull, [{ fallbackAllowedModels: ['a'] }]);
+    expect(() => nulled.applyVisualChangesToYaml(anchoredNull)).toThrow(ConfigDraftConflictError);
   });
 
   test('reads and writes the backend v8 YAML paths, including lists', () => {

@@ -194,8 +194,19 @@ export const ICE_PATH = ['oauth', 'providers', 'codex', 'live-media-relay', 'ice
 // JSON PATCH cannot represent the full integer range accepted by the Go backend.
 const wideIntegerFields = new Set<string>(['maxRequestBodyBytes', 'tlsHandshakeTimeoutSeconds']);
 const catalogFields = ['modelCatalog', 'codexModelCatalog', 'devinModelCatalog'] as const;
+const forkGuardedScalarFields = new Set<keyof VisualConfigValues>([
+  'routingSessionAffinityPromotePriority',
+  'antigravityPrimaryHandoff',
+  'incognitoBrowser',
+  'clineFreeModelsOnly',
+  'kiroPreferredEndpoint',
+  'kiroMaxInflight',
+  'responseHeaderTimeoutSeconds',
+  'detailedApiErrorBodyLogFormat',
+]);
 const guardedScalar = (key: string) =>
   wideIntegerFields.has(key) ||
+  forkGuardedScalarFields.has(key as keyof VisualConfigValues) ||
   key === 'sendKeepaliveBeforeFt' ||
   catalogFields.some((field) => field === key);
 type Doc = ReturnType<typeof parseDocument>;

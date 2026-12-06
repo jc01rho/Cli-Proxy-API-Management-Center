@@ -252,6 +252,7 @@ export function ForkOnlyFields({
         <StringListEditor
           value={values.fallbackAllowedModels}
           disabled={disabled}
+          inputAriaLabel={t(additions('fallbackAllowedModels.label'))}
           onChange={(fallbackAllowedModels) => onChange({ fallbackAllowedModels })}
         />
       </BlockSetting>
@@ -312,6 +313,7 @@ export function ForkOnlyFields({
         <StringListEditor
           value={values.kiroProxyUrls}
           disabled={disabled}
+          inputAriaLabel={t(additions('kiroProxyUrls.label'))}
           onChange={(kiroProxyUrls) => onChange({ kiroProxyUrls })}
         />
       </BlockSetting>

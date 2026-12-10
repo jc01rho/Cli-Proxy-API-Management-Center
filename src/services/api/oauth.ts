@@ -12,6 +12,7 @@ export type BuiltInOAuthProvider =
   | 'codex'
   | 'anthropic'
   | 'antigravity'
+  | 'google-ultra'
   | 'kimi'
   | 'kimi-ai'
   | 'xai'
@@ -46,6 +47,7 @@ export const WEBUI_SUPPORTED_OAUTH_PROVIDERS = new Set<BuiltInOAuthProvider>([
   'codex',
   'anthropic',
   'antigravity',
+  'google-ultra',
   'xai',
   'devin',
   'cline',

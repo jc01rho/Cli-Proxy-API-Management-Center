@@ -18,6 +18,7 @@ const PROVIDER_LABELS: Record<string, string> = {
   codebuddy: 'CodeBuddy',
   iflow: 'iFlow',
   antigravity: 'Antigravity',
+  'google-ultra': 'Google(SIWG)',
 };
 
 /**

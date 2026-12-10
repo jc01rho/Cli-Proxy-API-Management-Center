@@ -69,9 +69,15 @@ const MODEL_CATEGORY_ICONS: Record<string, string | { light: string; dark: strin
 
 export function SystemPage() {
   const { t, i18n } = useTranslation();
-  const { showNotification, showConfirmation } = useNotificationStore();
+  const showNotification = useNotificationStore((state) => state.showNotification);
+  const showConfirmation = useNotificationStore((state) => state.showConfirmation);
   const resolvedTheme = useThemeStore((state) => state.resolvedTheme);
-  const auth = useAuthStore();
+  const connectionStatus = useAuthStore((state) => state.connectionStatus);
+  const apiBase = useAuthStore((state) => state.apiBase);
+  const managementKey = useAuthStore((state) => state.managementKey);
+  const serverVersion = useAuthStore((state) => state.serverVersion);
+  const serverBuildDate = useAuthStore((state) => state.serverBuildDate);
+  const logout = useAuthStore((state) => state.logout);
   const config = useConfigStore((state) => state.config);
   const fetchConfig = useConfigStore((state) => state.fetchConfig);
   const updateConfigValue = useConfigStore((state) => state.updateConfigValue);
@@ -113,12 +119,12 @@ export function SystemPage() {
     requestLogDraft !== requestLogEnabled ||
     requestLogSuccessBodyDraft !== requestLogSuccessBodyEnabled ||
     detailedAPIErrorBodyLogLimitDraft !== detailedAPIErrorBodyLogLimit;
-  const canEditRequestLog = auth.connectionStatus === 'connected' && Boolean(config);
+  const canEditRequestLog = connectionStatus === 'connected' && Boolean(config);
 
   const appVersion = __APP_VERSION__ || t('system_info.version_unknown');
-  const apiVersion = auth.serverVersion || t('system_info.version_unknown');
+  const apiVersion = serverVersion || t('system_info.version_unknown');
   const buildTime =
-    formatDateTimeValue(auth.serverBuildDate, i18n.language) || t('system_info.version_unknown');
+    formatDateTimeValue(serverBuildDate, i18n.language) || t('system_info.version_unknown');
 
   const getIconForCategory = (categoryId: string): string | null => {
     const iconEntry = MODEL_CATEGORY_ICONS[categoryId];
@@ -137,7 +143,7 @@ export function SystemPage() {
     const revision = apiClient.getConnectionRevision();
     const isCurrent = () =>
       requestId === modelsRequestId.current && revision === apiClient.getConnectionRevision();
-    if (auth.connectionStatus !== 'connected') {
+    if (connectionStatus !== 'connected') {
       setModelStatus({
         type: 'warning',
         message: t('notification.connection_required'),
@@ -145,7 +151,7 @@ export function SystemPage() {
       return;
     }
 
-    if (!auth.apiBase) {
+    if (!apiBase) {
       showNotification(t('notification.connection_required'), 'warning');
       return;
     }
@@ -153,7 +159,7 @@ export function SystemPage() {
     setModelStatus(undefined);
     setModelsRequestLoading(true);
     try {
-      const list = await fetchModelsFromStore(auth.apiBase, resolveApiKey, forceRefresh);
+      const list = await fetchModelsFromStore(apiBase, resolveApiKey, forceRefresh);
       if (!isCurrent()) return;
       if (notify) {
         showNotification(
@@ -174,7 +180,7 @@ export function SystemPage() {
   };
 
   const handleCatalogRefresh = async () => {
-    if (syncingModelCatalog || modelsLoading || auth.connectionStatus !== 'connected') return;
+    if (syncingModelCatalog || modelsLoading || connectionStatus !== 'connected') return;
     const requestId = ++catalogRequestId.current;
     const revision = apiClient.getConnectionRevision();
     const isCurrent = () =>
@@ -205,7 +211,7 @@ export function SystemPage() {
       variant: 'danger',
       confirmText: t('common.confirm'),
       onConfirm: () => {
-        auth.logout();
+        logout();
         if (typeof localStorage === 'undefined') return;
         const keysToRemove = [STORAGE_KEY_AUTH, 'isLoggedIn', 'apiBase', 'apiUrl', 'managementKey'];
         keysToRemove.forEach((key) => localStorage.removeItem(key));
@@ -301,7 +307,7 @@ export function SystemPage() {
       const data = await versionApi.checkLatest();
       const latestRaw = data?.['latest-version'] ?? data?.latest_version ?? data?.latest ?? '';
       const latest = typeof latestRaw === 'string' ? latestRaw : String(latestRaw ?? '');
-      const comparison = compareVersions(latest, auth.serverVersion);
+      const comparison = compareVersions(latest, serverVersion);
 
       if (!latest) {
         showNotification(t('system_info.version_check_error'), 'error');
@@ -326,7 +332,7 @@ export function SystemPage() {
     } finally {
       setCheckingVersion(false);
     }
-  }, [auth.serverVersion, showNotification, t]);
+  }, [serverVersion, showNotification, t]);
 
   useEffect(() => {
     fetchConfig().catch(() => {
@@ -366,7 +372,7 @@ export function SystemPage() {
       catalogRequestId.current += 1;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [auth.connectionStatus, auth.apiBase, auth.managementKey]);
+  }, [connectionStatus, apiBase, managementKey]);
 
   return (
     <div className={styles.container}>
@@ -416,8 +422,8 @@ export function SystemPage() {
 
             <div className={styles.infoTile}>
               <div className={styles.tileLabel}>{t('connection.status')}</div>
-              <div className={styles.tileValue}>{t(`common.${auth.connectionStatus}_status`)}</div>
-              <div className={styles.tileSub}>{auth.apiBase || '-'}</div>
+              <div className={styles.tileValue}>{t(`common.${connectionStatus}_status`)}</div>
+              <div className={styles.tileSub}>{apiBase || '-'}</div>
               {config?.serverId && (
                 <div className={styles.tileSub}>
                   {t('config_management.visual.serverExtras.serverId.label')}{' '}
@@ -502,7 +508,7 @@ export function SystemPage() {
                 size="sm"
                 onClick={() => void fetchModels({ forceRefresh: true, notify: true })}
                 loading={modelsLoading}
-                disabled={syncingModelCatalog || auth.connectionStatus !== 'connected'}
+                disabled={syncingModelCatalog || connectionStatus !== 'connected'}
               >
                 <span className={styles.modelsActionLabel}>
                   {!modelsLoading && <IconRefreshCw size={16} />}
@@ -517,7 +523,7 @@ export function SystemPage() {
                   size="sm"
                   onClick={() => void handleCatalogRefresh()}
                   loading={syncingModelCatalog}
-                  disabled={modelsLoading || auth.connectionStatus !== 'connected'}
+                  disabled={modelsLoading || connectionStatus !== 'connected'}
                 >
                   <span className={styles.modelsActionLabel}>
                     {!syncingModelCatalog && <IconDownload size={16} />}

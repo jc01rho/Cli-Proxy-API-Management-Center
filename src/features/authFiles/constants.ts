@@ -42,6 +42,7 @@ export type AuthFileQuotaFilter = string | null;
 export type OAuthConfigLoadError = 'loading' | 'unsupported' | 'load' | null;
 
 export const QUOTA_PROVIDER_TYPES = new Set<QuotaProviderType>([
+  'google-ultra',
   'copilot',
   'meta',
   'antigravity',
@@ -62,6 +63,7 @@ export const OAUTH_PROVIDER_PRESETS = [
   'vertex',
   'aistudio',
   'antigravity',
+  'google-ultra',
   'xai',
   'claude',
   'codex',
@@ -93,6 +95,7 @@ export const AUTH_FILE_MANUAL_REFRESH_PROVIDERS = new Set([
   'copilot',
   'meta',
   'antigravity',
+  'google-ultra',
   'claude',
   'codex',
   'cline',
@@ -113,6 +116,7 @@ export { TYPE_COLORS } from '@/utils/quota';
 export const AUTH_FILE_ICONS: Record<string, AuthFileIconAsset> = {
   antigravity: iconAntigravity,
   aistudio: iconGemini,
+  'google-ultra': iconGemini,
   claude: iconClaude,
   cline: { light: iconClineLight, dark: iconClineDark },
   cursor: iconCursor,

@@ -12,6 +12,21 @@ import { readConfigBoolean } from './visualConfigBoolean';
 // Source: backend config_v8.go/config_types.go. Shared upstream behavior lives
 // under upstream.*/client.codex; only OAuth-only provider paths keep oauth.providers.*.
 export const ADDITION_FIELDS = [
+  {
+    key: 'googleUltraClientId',
+    path: 'oauth.providers.google-ultra.client-id'.split('.'),
+    kind: 'string',
+  },
+  {
+    key: 'googleUltraClientSecret',
+    path: 'oauth.providers.google-ultra.client-secret'.split('.'),
+    kind: 'string',
+  },
+  {
+    key: 'googleUltraClientVersion',
+    path: 'oauth.providers.google-ultra.client-version'.split('.'),
+    kind: 'string',
+  },
   { key: 'modelCatalog', path: 'models.catalog'.split('.'), kind: 'string' },
   { key: 'codexModelCatalog', path: 'models.codex-catalog'.split('.'), kind: 'string' },
   { key: 'devinModelCatalog', path: 'models.devin-catalog'.split('.'), kind: 'string' },
@@ -207,6 +222,7 @@ const forkGuardedScalarFields = new Set<keyof VisualConfigValues>([
 const guardedScalar = (key: string) =>
   wideIntegerFields.has(key) ||
   forkGuardedScalarFields.has(key as keyof VisualConfigValues) ||
+  key.startsWith('googleUltraClient') ||
   key === 'sendKeepaliveBeforeFt' ||
   catalogFields.some((field) => field === key);
 type Doc = ReturnType<typeof parseDocument>;

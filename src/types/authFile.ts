@@ -18,6 +18,7 @@ export type AuthFileType =
   | 'antigravity'
   | 'cursor'
   | 'kiro'
+  | 'google-ultra'
   | 'xai'
   | 'iflow'
   | 'codebuddy'

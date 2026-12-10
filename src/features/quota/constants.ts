@@ -13,6 +13,7 @@ export const QUOTA_TAB_ORDER: readonly QuotaProviderType[] = [
   'zcode',
   'commandcode',
   'copilot',
+  'google-ultra',
   'plugin',
 ];
 

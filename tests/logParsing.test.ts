@@ -147,4 +147,16 @@ describe('structured log latency', () => {
   test('ignores duration= inside an error body', () => {
     expect(parseLogLine(`${prefix}upstream execution failed: provider=p err={"message":"duration=300s"}`).latency).toBeUndefined();
   });
+
+  test('takes latency only from the column right after the status', () => {
+    const parsed = parseLogLine(`${prefix}200 | 127.0.0.1 | 12ms | GET "/healthz"`);
+    expect(parsed.statusCode).toBe(200);
+    expect(parsed.latency).toBeUndefined();
+  });
+
+  test('does not read latency after an out-of-range status column', () => {
+    const parsed = parseLogLine(`${prefix}999 | 12ms | 127.0.0.1 | GET "/healthz"`);
+    expect(parsed.statusCode).toBeUndefined();
+    expect(parsed.latency).toBeUndefined();
+  });
 });

@@ -111,6 +111,7 @@ describe('Devin OAuth login UI', () => {
             onCallbackChange: () => {},
             onCallbackSubmit: () => {},
             onViewAuthFiles: () => {},
+            onConfigure: () => {},
             onClose: () => {},
           })
         )

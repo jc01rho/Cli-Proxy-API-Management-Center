@@ -104,6 +104,7 @@ describe('buildTabCounts', () => {
       devin: 0,
       zcode: 0,
       commandcode: 0,
+      'google-ultra': 0,
       meta: 0,
       copilot: 0,
       plugin: 0,

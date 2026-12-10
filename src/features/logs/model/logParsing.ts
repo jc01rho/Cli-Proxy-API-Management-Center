@@ -235,10 +235,11 @@ export const parseLogLine = (raw: string): ParsedLogLine => {
         const match = segment.match(LOG_STATUS_SEGMENT_REGEX);
         if (match) {
           foundStatus = true;
+          // Fork: the latency rule keys off the first 3-digit segment, even an out-of-range one.
+          statusIndex = index;
           const code = Number.parseInt(match[1], 10);
           if (code >= 100 && code <= 599) {
             statusCode = code;
-            statusIndex = index;
             consumed[index] = 1;
           }
         }

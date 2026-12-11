@@ -394,15 +394,10 @@ export function useConnectivityTest(
       }
       const entry = apiKeyEntries?.[idx];
       const entryKey = (entry?.apiKey ?? '').trim() || (entry?.existingApiKey ?? '').trim();
+      // The group-level auth index only resolves a token for an entry that has a key; a
+      // keyless provider has none, so the probe goes out without an Authorization header.
       const resolvedAuthIndex =
-        (entry?.authIndex ?? '').trim() || (authIndex ?? '').trim() || undefined;
-      if (!entryKey && !resolvedAuthIndex) {
-        updateOpenaiStatus(idx, {
-          state: 'error',
-          message: messages.apiKeyRequired,
-        });
-        return false;
-      }
+        (entry?.authIndex ?? '').trim() || (entryKey ? (authIndex ?? '').trim() : '') || undefined;
       if (!model) {
         updateOpenaiStatus(idx, {
           state: 'error',
@@ -492,7 +487,11 @@ export function useConnectivityTest(
   const runOpenAIAllKeys = useCallback(async (): Promise<void> => {
     if (brand !== 'openaiCompatibility') return;
     const entries = apiKeyEntries ?? [];
-    if (!entries.length) return;
+    // A keyless provider has no entries but still gets one probe.
+    if (!entries.length) {
+      await runOpenAIKey(0);
+      return;
+    }
     await Promise.all(entries.map((_, idx) => runOpenAIKey(idx)));
   }, [apiKeyEntries, brand, runOpenAIKey]);
 

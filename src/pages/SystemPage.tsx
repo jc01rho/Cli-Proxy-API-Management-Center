@@ -624,7 +624,7 @@ export function SystemPage() {
               ))}
             </div>
           </section>
-          <section className={styles.session} data-reveal>
+          <section className={styles.requestLog} data-reveal>
             <h2>{t('basic_settings.request_log_title')}</h2>
             <p>{t('basic_settings.request_log_warning')}</p>
             <div className={`status-badge ${requestLogEnabled ? 'success' : 'muted'}`}>
@@ -633,7 +633,7 @@ export function SystemPage() {
                 : t('system_info.request_log_disabled', { defaultValue: 'Request logging disabled' })}
             </div>
             <Button
-              variant="ghost"
+              variant="secondary"
               onClick={openRequestLogModal}
               disabled={!canEditRequestLog}
               fullWidth

@@ -184,6 +184,7 @@
 .actions,
 .toolbar a,
 .session h2,
+.requestLog h2,
 .family h3,
 .family button {
   display: flex;
@@ -428,6 +429,19 @@
   }
 }
 
+.requestLog {
+  p {
+    font-size: 0.875rem;
+    line-height: 1.6;
+    color: var(--text-secondary);
+    margin: 10px 0 14px;
+  }
+
+  :global(.status-badge) {
+    margin-bottom: 14px;
+  }
+}
+
 @media (hover: hover) and (pointer: fine) {
   .connection button:hover {
     color: var(--primary-color);
@@ -458,6 +472,9 @@
   }
   .sidebar {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .sidebar > :last-child {
+    grid-column: 1 / -1;
   }
   .panorama::before {
     left: 69%;

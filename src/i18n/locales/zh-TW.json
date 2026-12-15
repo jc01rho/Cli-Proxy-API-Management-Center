@@ -1517,11 +1517,11 @@
         },
         "slowResponseCooldownThresholdSeconds": {
           "label": "慢速回應門檻（秒）",
-          "hint": "超過此秒數的回應視為慢速回應。0 使用預設的 100 秒。"
+          "hint": "超過此秒數的回應視為慢速回應。留空或 0 則使用預設的 100 秒。"
         },
         "slowResponseCooldownSeconds": {
           "label": "慢速回應冷卻時間（秒）",
-          "hint": "慢速回應後略過該供應商-模型的時間。0 使用預設的 60 秒。"
+          "hint": "慢速回應後略過該供應商-模型的時間。留空或 0 則使用預設的 60 秒。"
         },
         "slowResponseCooldownSkipSingleCandidate": {
           "label": "不冷卻唯一候選項",

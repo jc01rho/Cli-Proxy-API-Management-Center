@@ -1462,11 +1462,11 @@
         },
         "slowResponseCooldownThresholdSeconds": {
           "label": "Yavaş Yanıt Eşiği (Saniye)",
-          "hint": "Bu Saniye Sayısından Uzun Yanıtlar Yavaş Sayılır. 0 Varsayılan 100 Saniyeyi Kullanır."
+          "hint": "Bu Saniye Sayısından Uzun Yanıtlar Yavaş Sayılır. Boş veya 0 Varsayılan 100 Saniyeyi Kullanır."
         },
         "slowResponseCooldownSeconds": {
           "label": "Yavaş Yanıt Soğuması (Saniye)",
-          "hint": "Yavaş Yanıttan Sonra Sağlayıcı-Modelin Atlanacağı Süre. 0 Varsayılan 60 Saniyeyi Kullanır."
+          "hint": "Yavaş Yanıttan Sonra Sağlayıcı-Modelin Atlanacağı Süre. Boş veya 0 Varsayılan 60 Saniyeyi Kullanır."
         },
         "slowResponseCooldownSkipSingleCandidate": {
           "label": "Tek Adayı Soğutma",

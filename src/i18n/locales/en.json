@@ -1510,11 +1510,11 @@
         },
         "slowResponseCooldownThresholdSeconds": {
           "label": "Slow response threshold (seconds)",
-          "hint": "Responses slower than this many seconds count as slow. 0 uses the default 100 seconds."
+          "hint": "Responses slower than this many seconds count as slow. Blank or 0 uses the default 100 seconds."
         },
         "slowResponseCooldownSeconds": {
           "label": "Slow response cooldown (seconds)",
-          "hint": "How long the provider-model is skipped after a slow response. 0 uses the default 60 seconds."
+          "hint": "How long the provider-model is skipped after a slow response. Blank or 0 uses the default 60 seconds."
         },
         "slowResponseCooldownSkipSingleCandidate": {
           "label": "Never cool the only candidate",

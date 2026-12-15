@@ -1517,11 +1517,11 @@
         },
         "slowResponseCooldownThresholdSeconds": {
           "label": "慢响应阈值（秒）",
-          "hint": "超过该秒数的响应视为慢响应。0 使用默认的 100 秒。"
+          "hint": "超过该秒数的响应视为慢响应。留空或 0 则使用默认的 100 秒。"
         },
         "slowResponseCooldownSeconds": {
           "label": "慢响应冷却时间（秒）",
-          "hint": "慢响应后跳过该提供商-模型的时间。0 使用默认的 60 秒。"
+          "hint": "慢响应后跳过该提供商-模型的时间。留空或 0 则使用默认的 60 秒。"
         },
         "slowResponseCooldownSkipSingleCandidate": {
           "label": "不冷却唯一候选项",

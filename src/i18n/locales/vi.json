@@ -1953,11 +1953,11 @@
         },
         "slowResponseCooldownThresholdSeconds": {
           "label": "Ngưỡng phản hồi chậm (giây)",
-          "hint": "Phản hồi lâu hơn số giây này được coi là chậm. 0 sử dụng mặc định 100 giây."
+          "hint": "Phản hồi lâu hơn số giây này được coi là chậm. Để trống hoặc 0 để dùng mặc định 100 giây."
         },
         "slowResponseCooldownSeconds": {
           "label": "Cooldown phản hồi chậm (giây)",
-          "hint": "Thời gian bỏ qua nhà cung cấp-model sau một phản hồi chậm. 0 sử dụng mặc định 60 giây."
+          "hint": "Thời gian bỏ qua nhà cung cấp-model sau một phản hồi chậm. Để trống hoặc 0 để dùng mặc định 60 giây."
         },
         "slowResponseCooldownSkipSingleCandidate": {
           "label": "Không cooldown ứng viên duy nhất",

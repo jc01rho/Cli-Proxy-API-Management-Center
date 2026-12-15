@@ -1462,11 +1462,11 @@
         },
         "slowResponseCooldownThresholdSeconds": {
           "label": "느린 응답 기준 (초)",
-          "hint": "이 시간(초)을 넘긴 응답을 느린 응답으로 봅니다. 0을 입력하면 기본값 100초가 적용됩니다."
+          "hint": "이 시간(초)을 넘긴 응답을 느린 응답으로 봅니다. 비워 두거나 0이면 기본값 100초가 적용됩니다."
         },
         "slowResponseCooldownSeconds": {
           "label": "느린 응답 쿨다운 (초)",
-          "hint": "느린 응답 뒤 해당 제공자-모델을 건너뛰는 시간입니다. 0을 입력하면 기본값 60초가 적용됩니다."
+          "hint": "느린 응답 뒤 해당 제공자-모델을 건너뛰는 시간입니다. 비워 두거나 0이면 기본값 60초가 적용됩니다."
         },
         "slowResponseCooldownSkipSingleCandidate": {
           "label": "단일 후보는 쿨다운하지 않음",

@@ -29,7 +29,7 @@ describe('CommandCode model catalog', () => {
 
     for (const input of cases) {
       expect(buildCommandCodeGenerateEndpoint(input)).toBe(
-        'https://api.commandcode.ai/alpha/generate'
+        'https://api.commandcode.ai/v1/generate'
       );
       expect(buildCommandCodeModelsEndpoint(input)).toBe(
         'https://api.commandcode.ai/provider/v1/models'
@@ -39,7 +39,7 @@ describe('CommandCode model catalog', () => {
 
   test('keeps a custom host while rewriting catalog suffixes', () => {
     expect(buildCommandCodeGenerateEndpoint('https://mock.commandcode.test/v1')).toBe(
-      'https://mock.commandcode.test/alpha/generate'
+      'https://mock.commandcode.test/v1/generate'
     );
     expect(buildCommandCodeModelsEndpoint('https://mock.commandcode.test/v1/models')).toBe(
       'https://mock.commandcode.test/provider/v1/models'

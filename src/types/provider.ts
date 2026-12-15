@@ -142,6 +142,8 @@ export interface OpenAIProviderConfig extends ProviderRuntimePolicy, ProviderBeh
   headers?: Record<string, string>;
   models?: ModelAlias[];
   priority?: number;
+  /** Cap on requests in flight to this provider; omitted or 0 means no limit. */
+  maxConcurrency?: number;
   disableCooling?: boolean;
   authIndex?: string;
   /** Original index in the backend openai-compatibility array. */

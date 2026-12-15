@@ -2944,6 +2944,9 @@
       "websockets": "Enable WebSockets",
       "systemContentAsString": "Send system content as a string",
       "systemContentAsStringHint": "For this provider, convert system message text arrays to strings. Off by default; enable for gateways that require string content.",
+      "maxConcurrency": "Max concurrent requests",
+      "maxConcurrencyHint": "Caps how many requests may be in flight to this provider at once; all its API keys share the cap, and a stream counts until it ends. At the cap a request is not queued: it goes to another provider serving the same model alias, or fails with 429 when none is free. Leave blank or 0 for no limit.",
+      "maxConcurrencyPlaceholder": "No limit",
       "testModel": "Test model",
       "testModelHint": "Used for connectivity testing only; not saved",
       "maxOutputTokens": "Max output tokens",
@@ -3004,6 +3007,7 @@
       "fingerprintProfileHint": "Keep the caller's prompt and headers by default, or opt in to the Claude Code CLI request fingerprint.",
       "validation": {
         "nameRequired": "Name is required",
+        "maxConcurrencyInvalid": "Max concurrent requests must be a whole number of 0 or more",
         "apiKeyRequired": "At least one API key is required",
         "baseUrlRequired": "Base URL is required",
         "weightInteger": "Scheduling weight must be an integer",

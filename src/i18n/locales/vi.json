@@ -2781,6 +2781,9 @@
       "websockets": "Bật WebSocket",
       "systemContentAsString": "Gửi nội dung system dưới dạng chuỗi",
       "systemContentAsStringHint": "Với nhà cung cấp này, chuyển mảng văn bản của system message thành chuỗi. Mặc định tắt; hãy bật cho các gateway yêu cầu nội dung dạng chuỗi.",
+      "maxConcurrency": "Số yêu cầu đồng thời tối đa",
+      "maxConcurrencyHint": "Giới hạn số yêu cầu được gửi đồng thời tới nhà cung cấp này; mọi khóa API của nó dùng chung giới hạn, và một luồng (stream) chiếm một suất cho đến khi kết thúc. Khi chạm giới hạn, yêu cầu không bị xếp hàng chờ: nó chuyển sang nhà cung cấp khác có cùng bí danh mô hình, nếu không còn nơi nào trống thì trả về lỗi 429. Để trống hoặc 0 nghĩa là không giới hạn.",
+      "maxConcurrencyPlaceholder": "Không giới hạn",
       "testModel": "Model kiểm thử",
       "testModelHint": "Chỉ dùng để kiểm thử kết nối; không được lưu",
       "maxOutputTokens": "Số token đầu ra tối đa",
@@ -2837,6 +2840,7 @@
       "cloakCacheUserIdHint": "Dùng lại user_id Claude cloak theo từng API key",
       "validation": {
         "nameRequired": "Tên là bắt buộc",
+        "maxConcurrencyInvalid": "Số yêu cầu đồng thời tối đa phải là số nguyên từ 0 trở lên",
         "apiKeyRequired": "Cần ít nhất một API key",
         "baseUrlRequired": "Base URL là bắt buộc",
         "weightInteger": "Trọng số điều phối phải là số nguyên",

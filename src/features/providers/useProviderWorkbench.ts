@@ -375,6 +375,7 @@ export const buildOpenAIConfig = (
     headers: Object.keys(headers).length ? headers : undefined,
     models: models.length ? models : undefined,
     priority: input.priority,
+    maxConcurrency: input.maxConcurrency && input.maxConcurrency > 0 ? input.maxConcurrency : undefined,
   };
 };
 

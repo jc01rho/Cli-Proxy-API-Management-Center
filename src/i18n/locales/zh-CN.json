@@ -2951,6 +2951,9 @@
       "websockets": "启用 WebSockets",
       "systemContentAsString": "将 system 内容作为字符串发送",
       "systemContentAsStringHint": "将此提供商的 system 消息文本数组转换为字符串。默认关闭；仅在网关要求字符串内容时启用。",
+      "maxConcurrency": "最大并发请求数",
+      "maxConcurrencyHint": "限制同时发往此提供商的请求数；其所有 API 密钥共用该上限，流式请求在结束前一直占用名额。达到上限时请求不会排队：会转到提供同一模型别名的其他提供商，若都已满则返回 429。留空或填 0 表示不限制。",
+      "maxConcurrencyPlaceholder": "不限制",
       "testModel": "测试模型",
       "testModelHint": "仅用于连通性测试,不会被保存",
       "maxOutputTokens": "最大输出令牌数",
@@ -3011,6 +3014,7 @@
       "fingerprintProfileHint": "默认保留调用方传入的提示词和请求头；也可选择使用 Claude Code CLI 请求指纹。",
       "validation": {
         "nameRequired": "名称必填",
+        "maxConcurrencyInvalid": "最大并发请求数必须是 0 或更大的整数",
         "apiKeyRequired": "至少填写一个 API 密钥",
         "baseUrlRequired": "服务地址必填",
         "weightInteger": "调度权重必须是整数",

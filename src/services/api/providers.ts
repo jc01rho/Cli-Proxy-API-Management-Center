@@ -245,6 +245,8 @@ const serializeOpenAIProvider = (provider: OpenAIProviderConfig) => {
   const models = serializeModelAliases(provider.models, true);
   if (models && models.length) payload.models = models;
   if (provider.priority !== undefined) payload.priority = provider.priority;
+  if (provider.maxConcurrency !== undefined && provider.maxConcurrency > 0)
+    payload['max-concurrency'] = provider.maxConcurrency;
   if (provider.disableCooling !== undefined) payload['disable-cooling'] = provider.disableCooling;
   if (provider.billingClass) payload['billing-class'] = provider.billingClass;
   if (provider.systemContentAsString !== undefined) {

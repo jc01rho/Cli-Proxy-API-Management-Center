@@ -1511,6 +1511,22 @@
           "label": "暫時性錯誤冷卻時間（秒）",
           "hint": "適用於上游 408/500/502/503/504/520–526 錯誤。0 使用預設的 60 秒冷卻時間，負數停用此類冷卻。"
         },
+        "slowResponseCooldownEnabled": {
+          "label": "慢速回應冷卻",
+          "hint": "單次回應超過門檻時，暫時略過該供應商-模型。預設關閉。"
+        },
+        "slowResponseCooldownThresholdSeconds": {
+          "label": "慢速回應門檻（秒）",
+          "hint": "超過此秒數的回應視為慢速回應。留空或 0 則使用預設的 100 秒。"
+        },
+        "slowResponseCooldownSeconds": {
+          "label": "慢速回應冷卻時間（秒）",
+          "hint": "慢速回應後略過該供應商-模型的時間。留空或 0 則使用預設的 60 秒。"
+        },
+        "slowResponseCooldownSkipSingleCandidate": {
+          "label": "不冷卻唯一候選項",
+          "hint": "當沒有其他憑證或模型可處理該請求時略過冷卻，避免唯一供應商被整體移除。"
+        },
         "videoResultAuthCacheTTL": {
           "label": "影片結果憑證快取有效期",
           "hint": "影片 ID 與建立它的憑證保持綁定的時間。使用 30m、3h 等時間長度格式，預設 3h。"

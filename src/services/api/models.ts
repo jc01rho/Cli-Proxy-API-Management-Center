@@ -373,7 +373,7 @@ export const modelsApi = {
 
   /**
    * Fetch CommandCode catalog from `/provider/v1/models` via api-call.
-   * CommandCode's inference endpoint remains `/alpha/generate`; the catalog
+   * CommandCode's inference endpoint is `/v1/generate`; the catalog
    * lives under the OpenAI-shaped provider route and this helper normalizes
    * base-url forms that include `/v1`, `/v1/models`, or the full catalog path.
    */

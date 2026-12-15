@@ -146,6 +146,7 @@ function buildInitialForm(
       runtimePolicy: readRuntimePolicy(),
       systemContentAsString: brand === 'openaiCompatibility' ? false : undefined,
       priority: undefined,
+      maxConcurrency: undefined,
       weight: undefined,
       comment: '',
       models: [emptyModel()],
@@ -203,6 +204,7 @@ function buildInitialForm(
       ...pickProviderBehavior(cfg, brand),
       systemContentAsString: cfg.systemContentAsString === true,
       priority: cfg.priority,
+      maxConcurrency: cfg.maxConcurrency,
       models: cfg.models?.length
         ? cfg.models.map((m) => ({
             sourceIndex: m.sourceIndex,
@@ -356,7 +358,7 @@ interface ProviderFieldsProps {
   probeHeaders?: ProviderEntryFormInput['headers'];
 }
 
-function validate(
+export function validate(
   form: ProviderEntryFormInput,
   initialForm: ProviderEntryFormInput,
   brand: ProviderBrand,
@@ -396,6 +398,13 @@ function validate(
   }
   if (weights.some((weight) => weight !== undefined && weight > MAX_CREDENTIAL_WEIGHT)) {
     return t('providersPage.form.validation.weightMax', { max: MAX_CREDENTIAL_WEIGHT });
+  }
+  if (
+    descriptor.supportsMaxConcurrency &&
+    form.maxConcurrency !== undefined &&
+    (!Number.isSafeInteger(form.maxConcurrency) || form.maxConcurrency < 0)
+  ) {
+    return t('providersPage.form.validation.maxConcurrencyInvalid');
   }
   return null;
 }
@@ -965,6 +974,37 @@ function ProviderFields({
                 )}
               </div>
             ) : null}
+          </div>
+        ) : null}
+
+        {descriptor.supportsMaxConcurrency ? (
+          <div className={styles.field}>
+            <FieldLabel
+              className={styles.labelLine}
+              labelClassName={styles.label}
+              htmlFor={`${fid}-max-concurrency`}
+              label={t('providersPage.form.maxConcurrency')}
+              hint={t('providersPage.form.maxConcurrencyHint')}
+              hintId={`${fid}-max-concurrency-hint`}
+            />
+            <input
+              id={`${fid}-max-concurrency`}
+              name="maxConcurrency"
+              type="number"
+              min={0}
+              step={1}
+              className={styles.input}
+              value={form.maxConcurrency ?? ''}
+              placeholder={t('providersPage.form.maxConcurrencyPlaceholder')}
+              aria-describedby={`${fid}-max-concurrency-hint`}
+              onChange={(e) =>
+                updateField(
+                  'maxConcurrency',
+                  e.target.value === '' ? undefined : Number(e.target.value)
+                )
+              }
+              disabled={mutating}
+            />
           </div>
         ) : null}
 

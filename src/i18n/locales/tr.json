@@ -2943,6 +2943,7 @@
       "fingerprintProfileHint": "Varsayılan Olarak Çağıranın İstemini ve Üst Bilgilerini Koru veya Claude Code CLI İstek Parmak İzine Geç.",
       "validation": {
         "nameRequired": "Ad Zorunlu",
+        "maxConcurrencyInvalid": "Azami eşzamanlı istek, 0 veya daha büyük bir tam sayı olmalıdır",
         "apiKeyRequired": "En Az Bir API Anahtarı Zorunlu",
         "baseUrlRequired": "Temel URL Zorunlu",
         "weightInteger": "Zamanlama Ağırlığı Tam Sayı Olmalıdır",
@@ -2953,6 +2954,9 @@
       "commentPlaceholder": "Optional note for this credential",
       "systemContentAsString": "Send system content as a string",
       "systemContentAsStringHint": "For this provider, convert system message text arrays to strings. Off by default; enable for gateways that require string content.",
+      "maxConcurrency": "Azami eşzamanlı istek",
+      "maxConcurrencyHint": "Bu sağlayıcıya aynı anda gönderilebilecek istek sayısını sınırlar; tüm API anahtarları sınırı paylaşır ve akış (stream) isteği bitene kadar bir yer tutar. Sınıra ulaşıldığında istek kuyruğa alınmaz: aynı model takma adını sunan başka bir sağlayıcıya yönlenir, hiçbiri müsait değilse 429 ile başarısız olur. Boş bırakın veya 0 girin: sınır yok.",
+      "maxConcurrencyPlaceholder": "Sınır yok",
       "maxOutputTokens": "Max output tokens",
       "maxOutputTokensPlaceholder": "e.g. 1024",
       "modelEndpoints": "Upstream endpoints",

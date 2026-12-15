@@ -232,6 +232,8 @@ export interface ProviderEntryFormInput extends ProviderBehaviorOptions, NativeK
   disableCooling?: boolean;
   runtimePolicy?: RuntimePolicyDraft;
   priority?: number;
+  /** OpenAI-compatible providers only; empty or 0 means no limit. */
+  maxConcurrency?: number;
   comment: string;
   weight?: number;
 

@@ -19,6 +19,8 @@ export interface ProviderDescriptor {
   supportsTestModel: boolean;
   supportsWebsockets: boolean;
   supportsSystemContentAsString?: boolean;
+  /** The backend caps in-flight requests per openai-compatibility provider only. */
+  supportsMaxConcurrency?: boolean;
   supportsModelEndpoints?: boolean;
   /** Backend persists a provider-level comment only for these key families. */
   supportsComment?: boolean;
@@ -246,6 +248,7 @@ export const PROVIDER_DESCRIPTORS: Record<ProviderBrand, ProviderDescriptor> = {
     id: 'openaiCompatibility',
     supportsQuotaCooldown: true,
     supportsSystemContentAsString: true,
+    supportsMaxConcurrency: true,
     supportsModelEndpoints: true,
     supportsRequestScopedErrors: true,
     supportsName: true,

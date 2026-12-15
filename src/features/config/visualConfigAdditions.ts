@@ -57,6 +57,26 @@ export const ADDITION_FIELDS = [
     kind: 'integer',
   },
   {
+    key: 'slowResponseCooldownEnabled',
+    path: 'routing.cooldown.slow-response-cooldown-enabled'.split('.'),
+    kind: 'boolean',
+  },
+  {
+    key: 'slowResponseCooldownThresholdSeconds',
+    path: 'routing.cooldown.slow-response-cooldown-threshold-seconds'.split('.'),
+    kind: 'integer',
+  },
+  {
+    key: 'slowResponseCooldownSeconds',
+    path: 'routing.cooldown.slow-response-cooldown-seconds'.split('.'),
+    kind: 'integer',
+  },
+  {
+    key: 'slowResponseCooldownSkipSingleCandidate',
+    path: 'routing.cooldown.slow-response-cooldown-skip-single-candidate'.split('.'),
+    kind: 'boolean',
+  },
+  {
     key: 'videoResultAuthCacheTTL',
     path: 'multimedia.video-result-auth-cache-ttl'.split('.'),
     kind: 'string',
@@ -439,6 +459,8 @@ export function validateVisualAdditions(
     maxRequestBodyBytes: undefined,
     tlsHandshakeTimeoutSeconds: undefined,
     transientErrorCooldownSeconds: undefined,
+    slowResponseCooldownThresholdSeconds: undefined,
+    slowResponseCooldownSeconds: undefined,
     videoResultAuthCacheTTL: undefined,
     claudeHeaderTimezone: undefined,
     codexStreamBootstrapTimeout: undefined,

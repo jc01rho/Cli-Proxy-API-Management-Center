@@ -43,6 +43,10 @@ export type VisualConfigFieldPath =
   | 'trustedProxies'
   | 'discoveryServiceType'
   | 'transientErrorCooldownSeconds'
+  | 'slowResponseCooldownEnabled'
+  | 'slowResponseCooldownThresholdSeconds'
+  | 'slowResponseCooldownSeconds'
+  | 'slowResponseCooldownSkipSingleCandidate'
   | 'videoResultAuthCacheTTL'
   | 'claudeHeaderTimezone'
   | 'codexStreamBootstrapTimeout'
@@ -231,6 +235,10 @@ export type VisualConfigValues = {
   routingSessionAffinitySubagents: boolean;
   saveCooldownStatus: boolean;
   transientErrorCooldownSeconds: string;
+  slowResponseCooldownEnabled: boolean;
+  slowResponseCooldownThresholdSeconds: string;
+  slowResponseCooldownSeconds: string;
+  slowResponseCooldownSkipSingleCandidate: boolean;
   videoResultAuthCacheTTL: string;
   claudeHeaderTimezone: string;
   claudeModelLevelCooling: boolean;
@@ -383,6 +391,10 @@ export const DEFAULT_VISUAL_VALUES: VisualConfigValues = {
   routingSessionAffinitySubagents: true,
   saveCooldownStatus: false,
   transientErrorCooldownSeconds: '',
+  slowResponseCooldownEnabled: false,
+  slowResponseCooldownThresholdSeconds: '100',
+  slowResponseCooldownSeconds: '60',
+  slowResponseCooldownSkipSingleCandidate: true,
   videoResultAuthCacheTTL: '',
   claudeHeaderTimezone: '',
   claudeModelLevelCooling: false,

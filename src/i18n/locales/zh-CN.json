@@ -1511,6 +1511,22 @@
           "label": "瞬时错误冷却时间（秒）",
           "hint": "适用于上游 408/500/502/503/504/520–526 错误。0 使用默认的 60 秒冷却时间，负数禁用此类冷却。"
         },
+        "slowResponseCooldownEnabled": {
+          "label": "慢响应冷却",
+          "hint": "单次响应超过阈值时，暂时跳过该提供商-模型。默认关闭。"
+        },
+        "slowResponseCooldownThresholdSeconds": {
+          "label": "慢响应阈值（秒）",
+          "hint": "超过该秒数的响应视为慢响应。0 使用默认的 100 秒。"
+        },
+        "slowResponseCooldownSeconds": {
+          "label": "慢响应冷却时间（秒）",
+          "hint": "慢响应后跳过该提供商-模型的时间。0 使用默认的 60 秒。"
+        },
+        "slowResponseCooldownSkipSingleCandidate": {
+          "label": "不冷却唯一候选项",
+          "hint": "当没有其他凭证或模型可处理该请求时跳过冷却，避免唯一提供商被整体移除。"
+        },
         "videoResultAuthCacheTTL": {
           "label": "视频结果凭证缓存有效期",
           "hint": "视频 ID 与创建它的凭证保持绑定的时长。使用 30m、3h 等时长格式，默认 3h。"

@@ -1504,6 +1504,22 @@
           "label": "Transient error cooldown (seconds)",
           "hint": "Cooldown for upstream 408/500/502/503/504/520–526 errors. 0 uses the default 60 seconds; a negative value disables this cooldown."
         },
+        "slowResponseCooldownEnabled": {
+          "label": "Slow response cooldown",
+          "hint": "Cool a provider-model for a while when a single response takes longer than the threshold. Disabled by default."
+        },
+        "slowResponseCooldownThresholdSeconds": {
+          "label": "Slow response threshold (seconds)",
+          "hint": "Responses slower than this many seconds count as slow. 0 uses the default 100 seconds."
+        },
+        "slowResponseCooldownSeconds": {
+          "label": "Slow response cooldown (seconds)",
+          "hint": "How long the provider-model is skipped after a slow response. 0 uses the default 60 seconds."
+        },
+        "slowResponseCooldownSkipSingleCandidate": {
+          "label": "Never cool the only candidate",
+          "hint": "Skip the cooldown when no other credential or model can serve the request, so a lone provider is not taken offline."
+        },
         "videoResultAuthCacheTTL": {
           "label": "Video result credential cache TTL",
           "hint": "How long video IDs remain bound to the credential that created them. Use a duration such as 30m or 3h; default: 3h."

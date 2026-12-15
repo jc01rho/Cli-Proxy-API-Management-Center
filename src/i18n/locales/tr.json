@@ -1456,6 +1456,22 @@
           "label": "Geçici Hata Soğuması (Saniye)",
           "hint": "Yukarı Akış 408/500/502/503/504/520–526 Hataları için Soğuma. 0 Varsayılan 60 Saniyeyi Kullanır. Negatif Değer Bu Soğumayı Kapatır."
         },
+        "slowResponseCooldownEnabled": {
+          "label": "Yavaş Yanıt Soğuması",
+          "hint": "Tek Bir Yanıt Eşiği Aşarsa Sağlayıcı-Modeli Bir Süre Atla. Varsayılan Kapalı."
+        },
+        "slowResponseCooldownThresholdSeconds": {
+          "label": "Yavaş Yanıt Eşiği (Saniye)",
+          "hint": "Bu Saniye Sayısından Uzun Yanıtlar Yavaş Sayılır. 0 Varsayılan 100 Saniyeyi Kullanır."
+        },
+        "slowResponseCooldownSeconds": {
+          "label": "Yavaş Yanıt Soğuması (Saniye)",
+          "hint": "Yavaş Yanıttan Sonra Sağlayıcı-Modelin Atlanacağı Süre. 0 Varsayılan 60 Saniyeyi Kullanır."
+        },
+        "slowResponseCooldownSkipSingleCandidate": {
+          "label": "Tek Adayı Soğutma",
+          "hint": "İsteği Başka Anahtar veya Model Karşılayamıyorsa Soğumayı Atla, Böylece Tek Sağlayıcı Devre Dışı Kalmaz."
+        },
         "videoResultAuthCacheTTL": {
           "label": "Video Sonucu Kimlik Bilgisi Önbellek TTL",
           "hint": "Video Kimliklerinin Onları Oluşturan Kimlik Bilgisine Ne Kadar Bağlı Kalacağı. 30m veya 3h Gibi Bir Süre Kullan. Varsayılan: 3h."

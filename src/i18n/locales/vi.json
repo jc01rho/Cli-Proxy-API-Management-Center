@@ -1947,6 +1947,22 @@
           "label": "Thời gian cooldown lỗi tạm thời (giây)",
           "hint": "Thời gian cooldown cho các lỗi 408/500/502/503/504/520–526 từ upstream. 0 sử dụng mặc định 60 giây; giá trị âm sẽ tắt cooldown này."
         },
+        "slowResponseCooldownEnabled": {
+          "label": "Cooldown phản hồi chậm",
+          "hint": "Bỏ qua nhà cung cấp-model trong một khoảng thời gian khi một phản hồi vượt ngưỡng. Mặc định tắt."
+        },
+        "slowResponseCooldownThresholdSeconds": {
+          "label": "Ngưỡng phản hồi chậm (giây)",
+          "hint": "Phản hồi lâu hơn số giây này được coi là chậm. 0 sử dụng mặc định 100 giây."
+        },
+        "slowResponseCooldownSeconds": {
+          "label": "Cooldown phản hồi chậm (giây)",
+          "hint": "Thời gian bỏ qua nhà cung cấp-model sau một phản hồi chậm. 0 sử dụng mặc định 60 giây."
+        },
+        "slowResponseCooldownSkipSingleCandidate": {
+          "label": "Không cooldown ứng viên duy nhất",
+          "hint": "Bỏ qua cooldown khi không còn credential hay model nào khác phục vụ được yêu cầu, để nhà cung cấp duy nhất không bị loại."
+        },
         "videoResultAuthCacheTTL": {
           "label": "TTL cache credential của kết quả video",
           "hint": "Thời gian ID video duy trì liên kết với credential đã tạo ra nó. Nhập khoảng thời gian như 30m hoặc 3h; mặc định: 3h."

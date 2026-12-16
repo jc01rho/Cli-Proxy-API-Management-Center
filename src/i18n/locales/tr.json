@@ -2973,7 +2973,7 @@
       "systemContentAsString": "Send system content as a string",
       "systemContentAsStringHint": "For this provider, convert system message text arrays to strings. Off by default; enable for gateways that require string content.",
       "maxConcurrency": "Azami eşzamanlı istek",
-      "maxConcurrencyHint": "Bu sağlayıcıya aynı anda gönderilebilecek istek sayısını sınırlar; tüm API anahtarları sınırı paylaşır ve akış (stream) isteği bitene kadar bir yer tutar. Sınıra ulaşıldığında istek kuyruğa alınmaz: aynı model takma adını sunan başka bir sağlayıcıya yönlenir, hiçbiri müsait değilse 429 ile başarısız olur. Boş bırakın veya 0 girin: sınır yok.",
+      "maxConcurrencyHint": "Bu sağlayıcının her API anahtarı üzerinden aynı anda gönderilebilecek istek sayısını sınırlar; her anahtarın kendi sayacı vardır ve akış bitene kadar sayılır. Sınıra ulaşıldığında istek bekletilmez: aynı model takma adını sunan başka bir anahtara veya sağlayıcıya gider, boşta olan yoksa 429 ile başarısız olur. Sınır olmaması için boş bırakın veya 0 girin.",
       "maxConcurrencyPlaceholder": "Sınır yok",
       "maxOutputTokens": "Max output tokens",
       "maxOutputTokensPlaceholder": "e.g. 1024",

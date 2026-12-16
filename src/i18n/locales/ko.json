@@ -2973,7 +2973,7 @@
       "systemContentAsString": "system 콘텐츠를 문자열로 전송",
       "systemContentAsStringHint": "이 제공자에 대해 system 메시지 텍스트 배열을 문자열로 변환합니다. 기본값은 꺼짐이며, 문자열 콘텐츠가 필요한 게이트웨이에서 활성화하세요.",
       "maxConcurrency": "동시 요청 한도",
-      "maxConcurrencyHint": "이 제공자로 동시에 나갈 수 있는 요청 수의 상한입니다. 모든 API 키가 한도를 함께 쓰고, 스트림은 끝날 때까지 한 건으로 셉니다. 한도에 닿으면 대기시키지 않고 같은 모델 별칭을 제공하는 다른 제공자로 넘기며, 갈 곳이 없으면 429로 실패합니다. 비우거나 0이면 제한이 없습니다.",
+      "maxConcurrencyHint": "이 제공자의 API 키 하나로 동시에 나갈 수 있는 요청 수의 상한입니다. 키마다 따로 세고, 스트림은 끝날 때까지 한 건으로 셉니다. 한도에 닿으면 대기시키지 않고 같은 모델 별칭을 제공하는 다른 키나 제공자로 넘기며, 갈 곳이 없으면 429로 실패합니다. 비우거나 0이면 제한이 없습니다.",
       "maxConcurrencyPlaceholder": "제한 없음",
       "maxOutputTokens": "최대 출력 토큰",
       "maxOutputTokensPlaceholder": "예: 1024",

@@ -2970,7 +2970,7 @@
       "systemContentAsString": "將 system 內容以字串傳送",
       "systemContentAsStringHint": "將此提供商的 system 訊息文字陣列轉換為字串。預設關閉；僅在閘道要求字串內容時啟用。",
       "maxConcurrency": "最大並行請求數",
-      "maxConcurrencyHint": "限制同時送往此提供商的請求數；其所有 API 金鑰共用該上限，串流請求在結束前一直佔用名額。達到上限時請求不會排隊：會轉到提供同一模型別名的其他提供商，若都已滿則回傳 429。留空或填 0 表示不限制。",
+      "maxConcurrencyHint": "限制透過此提供商的每個 API 金鑰同時送出的請求數；每個金鑰各自計數，串流請求在結束前一直佔用名額。達到上限時請求不會排隊：會轉到提供相同模型別名的其他金鑰或提供商，若都沒有空位則回傳 429。留空或填 0 表示不限制。",
       "maxConcurrencyPlaceholder": "不限制",
       "testModel": "測試模型",
       "testModelHint": "僅用於連通性測試,不會被儲存",

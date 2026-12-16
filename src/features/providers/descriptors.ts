@@ -354,6 +354,7 @@ export const PROVIDER_DESCRIPTORS: Record<ProviderBrand, ProviderDescriptor> = {
   },
   modelGo: {
     id: 'modelGo',
+    supportsQuotaCooldown: true,
     supportsRequestScopedErrors: true,
     supportsName: false,
     supportsApiKey: true,
@@ -456,4 +457,5 @@ export const PROVIDER_PATHS: Record<ProviderBrand, string> = {
   fennoAI: '/ai-providers/fenno-ai',
   qiniuCloud: '/ai-providers/qiniu-cloud',
   aiCodeMirror: '/ai-providers/aicodemirror',
+  modelGo: '/ai-providers/modelgo',
 };

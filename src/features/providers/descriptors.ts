@@ -352,6 +352,27 @@ export const PROVIDER_DESCRIPTORS: Record<ProviderBrand, ProviderDescriptor> = {
     supportsApiKeyEntries: false,
     sheetSize: 'md',
   },
+  modelGo: {
+    id: 'modelGo',
+    supportsQuotaCooldown: true,
+    supportsRequestScopedErrors: true,
+    supportsName: false,
+    supportsApiKey: true,
+    supportsDisabled: true,
+    supportsBaseUrl: false,
+    baseUrlRequired: false,
+    supportsProxyUrl: true,
+    supportsPrefix: true,
+    supportsModels: false,
+    supportsHeaders: false,
+    supportsExcludedModels: false,
+    supportsPriority: true,
+    supportsTestModel: false,
+    supportsWebsockets: false,
+    supportsCloak: false,
+    supportsApiKeyEntries: false,
+    sheetSize: 'md',
+  },
   kimi: {
     id: 'kimi',
     supportsQuotaCooldown: false,
@@ -416,6 +437,7 @@ export const PROVIDER_BRAND_ORDER: ProviderBrand[] = [
   'fennoAI',
   'qiniuCloud',
   'aiCodeMirror',
+  'modelGo',
 ];
 
 export const PROVIDER_PATHS: Record<ProviderBrand, string> = {
@@ -435,4 +457,5 @@ export const PROVIDER_PATHS: Record<ProviderBrand, string> = {
   fennoAI: '/ai-providers/fenno-ai',
   qiniuCloud: '/ai-providers/qiniu-cloud',
   aiCodeMirror: '/ai-providers/aicodemirror',
+  modelGo: '/ai-providers/modelgo',
 };

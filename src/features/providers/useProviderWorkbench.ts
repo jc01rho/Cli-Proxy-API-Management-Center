@@ -31,6 +31,7 @@ import {
   openaiToResource,
   qiniuCloudToResource,
   aiCodeMirrorToResource,
+  modelGoToResource,
   kimiToResource,
   vertexToResource,
   xaiToResource,
@@ -616,6 +617,11 @@ export const buildProviderGroups = (config: Config): ProviderGroup[] => {
         resources = sponsorResource ? [sponsorResource] : [];
         break;
       }
+      case 'modelGo': {
+        const sponsorResource = modelGoToResource(bundles.get(brand)!.bundle);
+        resources = sponsorResource ? [sponsorResource] : [];
+        break;
+      }
       case 'kimi': {
         const sponsorResource = kimiToResource(bundles.get(brand)!.bundle);
         resources = sponsorResource ? [sponsorResource] : [];
@@ -863,13 +869,7 @@ export function useProviderWorkbench(): UseProviderWorkbenchResult {
           );
         } else if (brand === 'openaiCompatibility') {
           await providersApi.createOpenAIProvider(buildOpenAIConfig(input));
-        } else if (
-          brand === 'apikeyFun' ||
-          brand === 'fennoAI' ||
-          brand === 'aiCodeMirror' ||
-          brand === 'qiniuCloud' ||
-          brand === 'kimi'
-        ) {
+        } else if (isMultiProtocolSponsorBrand(brand)) {
           await persistSponsorConfig(brand, input);
         }
         assertConnection();
@@ -916,13 +916,7 @@ export function useProviderWorkbench(): UseProviderWorkbenchResult {
             selector.index,
             buildOpenAIConfig(input, resource.raw as OpenAIProviderConfig)
           );
-        } else if (
-          brand === 'aiCodeMirror' ||
-          brand === 'apikeyFun' ||
-          brand === 'fennoAI' ||
-          brand === 'qiniuCloud' ||
-          brand === 'kimi'
-        ) {
+        } else if (isMultiProtocolSponsorBrand(brand)) {
           await persistSponsorConfig(brand, input);
         }
         assertConnection();
@@ -965,13 +959,7 @@ export function useProviderWorkbench(): UseProviderWorkbenchResult {
             (item, index) => (item.sourceIndex ?? index) !== sel.index
           );
           updateConfigValue('openai-compatibility', next);
-        } else if (
-          sel.brand === 'apikeyFun' ||
-          sel.brand === 'fennoAI' ||
-          sel.brand === 'qiniuCloud' ||
-          sel.brand === 'aiCodeMirror' ||
-          sel.brand === 'kimi'
-        ) {
+        } else if (isMultiProtocolSponsorBrand(sel.brand)) {
           await runSponsorMutationWithRecovery(async (assertConnection) => {
             const raw = resource.raw as SponsorProviderRaw;
             for (const item of raw.gemini) {
@@ -1050,13 +1038,7 @@ export function useProviderWorkbench(): UseProviderWorkbenchResult {
             disabled,
             (resource.raw as OpenAIProviderConfig).source
           );
-        } else if (
-          brand === 'aiCodeMirror' ||
-          brand === 'apikeyFun' ||
-          brand === 'fennoAI' ||
-          brand === 'qiniuCloud' ||
-          brand === 'kimi'
-        ) {
+        } else if (isMultiProtocolSponsorBrand(brand)) {
           await runSponsorMutationWithRecovery(
             (check) => toggleSponsorConfig(resource.raw as SponsorProviderRaw, disabled, check),
             refetch

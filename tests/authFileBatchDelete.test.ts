@@ -5,6 +5,7 @@ import { useAuthFilesData } from '@/features/authFiles/hooks/useAuthFilesData';
 import { getAuthFileListResults } from '@/features/authFiles/logic';
 import * as authFilesEvents from '@/features/authFiles/authFilesEvents';
 import { apiClient } from '@/services/api/client';
+import { useModelsStore } from '@/stores/useModelsStore';
 import { useNotificationStore } from '@/stores/useNotificationStore';
 
 const { getState } = useNotificationStore;
@@ -30,9 +31,27 @@ const prepare = (search: string) => {
   return { confirm: getState().confirmation.options?.onConfirm, onFilesMutated };
 };
 
+function seedModelsCache() {
+  useModelsStore.setState({
+    models: [{ name: 'cached-model' }],
+    cache: {
+      data: [{ name: 'cached-model' }],
+      timestamp: Date.now(),
+      apiBase: 'https://test.invalid',
+      apiKey: '',
+    },
+    loading: false,
+    error: null,
+    reloadPendingUntil: 0,
+  });
+}
+
 describe('auth file toolbar batch delete', () => {
   const initialState = getState();
-  afterEach(() => useNotificationStore.setState(initialState));
+  afterEach(() => {
+    useNotificationStore.setState(initialState);
+    useModelsStore.getState().clearCache();
+  });
 
   test('submits only matching selectable names from the confirmation snapshot', async () => {
     const changed = spyOn(authFilesEvents, 'notifyAuthFilesChanged').mockImplementation(() => {});
@@ -43,11 +62,14 @@ describe('auth file toolbar batch delete', () => {
       failed: [{ name: 'b.json', error: 'busy' }],
     });
     try {
+      seedModelsCache();
       const { confirm, onFilesMutated } = prepare('team@*');
       await confirm!();
       expect(del).toHaveBeenCalledWith('/credentials', { data: { names: ['a.json', 'b.json'] } });
       expect(onFilesMutated).toHaveBeenCalledWith(['a.json']);
       expect(getState().notifications.at(-1)?.type).toBe('warning');
+      expect(useModelsStore.getState().cache).toBeNull();
+      expect(useModelsStore.getState().reloadPendingUntil).toBeGreaterThan(0);
     } finally {
       changed.mockRestore();
       del.mockRestore();
@@ -58,11 +80,14 @@ describe('auth file toolbar batch delete', () => {
     const changed = spyOn(authFilesEvents, 'notifyAuthFilesChanged').mockImplementation(() => {});
     const del = spyOn(apiClient, 'delete').mockResolvedValue({ status: 'ok' });
     try {
+      seedModelsCache();
       const { confirm, onFilesMutated } = prepare('other.json');
       await confirm!();
       expect(del).toHaveBeenCalledWith('/credentials', { data: { names: ['other.json'] } });
       expect(onFilesMutated).toHaveBeenCalledWith(['other.json']);
       expect(getState().notifications.at(-1)?.type).toBe('success');
+      expect(useModelsStore.getState().cache).toBeNull();
+      expect(useModelsStore.getState().reloadPendingUntil).toBeGreaterThan(0);
     } finally {
       changed.mockRestore();
       del.mockRestore();
@@ -76,6 +101,7 @@ describe('auth file toolbar batch delete', () => {
       if (response instanceof Error) del.mockRejectedValue(response);
       else del.mockResolvedValue(response);
       try {
+        seedModelsCache();
         const { confirm, onFilesMutated } = prepare('');
         await confirm!();
         expect(del).toHaveBeenCalledWith('/credentials', {
@@ -83,6 +109,8 @@ describe('auth file toolbar batch delete', () => {
         });
         expect(onFilesMutated).not.toHaveBeenCalled();
         expect(getState().notifications.at(-1)?.type).toBe('error');
+        expect(useModelsStore.getState().cache).not.toBeNull();
+        expect(useModelsStore.getState().reloadPendingUntil).toBe(0);
       } finally {
         del.mockRestore();
       }

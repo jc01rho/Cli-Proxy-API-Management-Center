@@ -30,6 +30,8 @@ import {
 } from '@/stores';
 import { apiClient, configApi, modelsApi, versionApi } from '@/services/api';
 import { useApiKeyForModels } from '@/hooks/useApiKeysForModels';
+import { useHeaderRefresh } from '@/hooks/useHeaderRefresh';
+import { useModelsReloadRevalidation } from '@/hooks/useModelsReloadRevalidation';
 import { useRevealGroup } from '@/hooks/motion';
 import { formatDateTimeValue } from '@/utils/format';
 import { compareVersions } from '@/utils/compareVersions';
@@ -433,6 +435,20 @@ export function SystemPage() {
     detailedAPIErrorBodyLogLimit,
   ]);
 
+  const fetchModelsRef = useRef(fetchModels);
+  useEffect(() => {
+    fetchModelsRef.current = fetchModels;
+  });
+
+  const handleHeaderRefresh = useCallback(
+    () => fetchModelsRef.current({ forceRefresh: true }),
+    []
+  );
+  useHeaderRefresh(handleHeaderRefresh, connectionStatus === 'connected');
+  useModelsReloadRevalidation(connectionStatus === 'connected' && Boolean(apiBase), () =>
+    fetchModelsRef.current({ forceRefresh: true })
+  );
+
   useEffect(() => {
     return () => {
       if (versionTapTimer.current) {
@@ -444,7 +460,8 @@ export function SystemPage() {
   useEffect(() => {
     setModelsRequestLoading(false);
     setSyncingModelCatalog(false);
-    fetchModels();
+    // Always bypass the 30s dashboard cache when entering System so external config/auth edits show immediately.
+    void fetchModels({ forceRefresh: true });
     return () => {
       modelsRequestId.current += 1;
       catalogRequestId.current += 1;

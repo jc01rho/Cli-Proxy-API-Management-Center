@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { authFilesApi } from '@/services/api';
 import { useAuthStore, useConfigStore, useModelsStore } from '@/stores';
 import { useApiKeyForModels } from '@/hooks/useApiKeysForModels';
+import { useModelsReloadRevalidation } from '@/hooks/useModelsReloadRevalidation';
 import { useProviderRecentRequests } from '@/components/providers/hooks/useProviderRecentRequests';
 import { normalizeRecentRequestUsageEntry } from '@/utils/recentRequests';
 import { mergeTrafficSamples, type TrafficSample } from '../trafficBuckets';
@@ -145,14 +146,19 @@ export function useDashboardOverview() {
     }
   }, [connected]);
 
-  const loadModels = useCallback(async () => {
-    if (!connected || !apiBase) return;
-    try {
-      await fetchModelsFromStore(apiBase, resolveApiKey);
-    } catch {
-      // 模型列表失败不应影响仪表盘其余部分
-    }
-  }, [connected, apiBase, resolveApiKey, fetchModelsFromStore]);
+  const loadModels = useCallback(
+    async (forceRefresh = false) => {
+      if (!connected || !apiBase) return;
+      try {
+        await fetchModelsFromStore(apiBase, resolveApiKey, forceRefresh);
+      } catch {
+        // 模型列表失败不应影响仪表盘其余部分
+      }
+    },
+    [connected, apiBase, resolveApiKey, fetchModelsFromStore]
+  );
+
+  useModelsReloadRevalidation(connected && Boolean(apiBase), () => loadModels(true));
 
   useEffect(() => {
     if (!connected) return;
@@ -166,7 +172,7 @@ export function useDashboardOverview() {
     await Promise.allSettled([
       fetchConfig(true),
       loadAuthFiles(),
-      loadModels(),
+      loadModels(true),
       refreshRecentRequests(),
     ]);
   }, [connected, fetchConfig, loadAuthFiles, loadModels, refreshRecentRequests]);

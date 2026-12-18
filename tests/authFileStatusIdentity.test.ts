@@ -1,4 +1,4 @@
-import { describe, expect, spyOn, test } from 'bun:test';
+import { afterEach, describe, expect, spyOn, test } from 'bun:test';
 import type { TFunction } from 'i18next';
 import { authFilesApi } from '@/services/api/authFiles';
 import { apiClient } from '@/services/api/client';
@@ -8,6 +8,7 @@ import {
   toggleAuthFileStatus,
   type AuthFileStatusDeps,
 } from '@/features/authFiles/statusActions';
+import { useModelsStore } from '@/stores/useModelsStore';
 import type { AuthFileItem } from '@/types';
 
 type Request = {
@@ -15,6 +16,25 @@ type Request = {
   resolve: (value: { disabled: boolean }) => void;
   reject: (error: Error) => void;
 };
+
+afterEach(() => {
+  useModelsStore.getState().clearCache();
+});
+
+function seedModelsCache() {
+  useModelsStore.setState({
+    models: [{ name: 'cached-model' }],
+    cache: {
+      data: [{ name: 'cached-model' }],
+      timestamp: Date.now(),
+      apiBase: 'https://test.invalid',
+      apiKey: '',
+    },
+    loading: false,
+    error: null,
+    reloadPendingUntil: 0,
+  });
+}
 
 function harness() {
   const original: AuthFileItem[] = [
@@ -167,4 +187,40 @@ describe('auth file status identity', () => {
       });
     }
   }
+
+  test('invalidates cached models after status changes, but not for stale connections', async () => {
+    const h = harness();
+    seedModelsCache();
+    const single = h.toggle(h.original[0], false);
+    h.requests[0].resolve({ disabled: true });
+    await single;
+    expect(useModelsStore.getState().cache).toBeNull();
+    expect(useModelsStore.getState().reloadPendingUntil).toBeGreaterThan(0);
+
+    seedModelsCache();
+    const staleSingle = h.toggle(h.original[2], false);
+    h.switchConnection();
+    seedModelsCache();
+    h.requests[1].resolve({ disabled: true });
+    await staleSingle;
+    expect(useModelsStore.getState().cache).not.toBeNull();
+    expect(useModelsStore.getState().reloadPendingUntil).toBe(0);
+
+    const batch = h.batch(['shared.json'], true);
+    h.requests[2].resolve({ disabled: false });
+    h.requests[3].reject(new Error('partial failure'));
+    await batch;
+    expect(useModelsStore.getState().cache).toBeNull();
+    expect(useModelsStore.getState().reloadPendingUntil).toBeGreaterThan(0);
+
+    seedModelsCache();
+    const staleBatch = h.batch(['shared.json'], false);
+    h.switchConnection();
+    seedModelsCache();
+    h.requests[4].resolve({ disabled: true });
+    h.requests[5].resolve({ disabled: true });
+    await staleBatch;
+    expect(useModelsStore.getState().cache).not.toBeNull();
+    expect(useModelsStore.getState().reloadPendingUntil).toBe(0);
+  });
 });

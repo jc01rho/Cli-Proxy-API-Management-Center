@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'bun:test';
+import { afterEach, describe, expect, test } from 'bun:test';
 import type { TFunction } from 'i18next';
 import {
   createAuthFileRefreshPending,
@@ -6,6 +6,7 @@ import {
   refreshAuthFile,
   type AuthFileRefreshDeps,
 } from '@/features/authFiles/refreshActions';
+import { useModelsStore } from '@/stores/useModelsStore';
 import type { AuthFileItem } from '@/types';
 
 function harness() {
@@ -88,6 +89,25 @@ function harness() {
   };
 }
 
+function seedModelsCache() {
+  useModelsStore.setState({
+    models: [{ name: 'cached-model' }],
+    cache: {
+      data: [{ name: 'cached-model' }],
+      timestamp: Date.now(),
+      apiBase: 'https://test.invalid',
+      apiKey: '',
+    },
+    loading: false,
+    error: null,
+    reloadPendingUntil: 0,
+  });
+}
+
+afterEach(() => {
+  useModelsStore.getState().clearCache();
+});
+
 const credential = (authIndex: string): AuthFileItem => ({
   name: 'one.json',
   type: 'codex',
@@ -137,6 +157,7 @@ describe('credential refresh action lifecycle', () => {
       if (all) h.all();
       const pending = all ? h.confirm() : h.single(credential('one'));
       h.switchConnection();
+      seedModelsCache();
       h.resolve([{ id: 'one.json', success: true }]);
       await pending;
       expect(h.results).toBeNull();
@@ -144,6 +165,8 @@ describe('credential refresh action lifecycle', () => {
       expect(h.loads).toBe(0);
       expect(h.invalidations).toBe(0);
       expect(h.mutations).toBe(0);
+      expect(useModelsStore.getState().cache).not.toBeNull();
+      expect(useModelsStore.getState().reloadPendingUntil).toBe(0);
     });
   }
 
@@ -183,5 +206,23 @@ describe('credential refresh action lifecycle', () => {
     const h = harness();
     await h.single(item);
     expect(h.calls).toEqual([]);
+  });
+
+  test('successful single and all refreshes invalidate cached models', async () => {
+    const h = harness();
+    seedModelsCache();
+    const single = h.single(credential('one'));
+    h.resolve(undefined);
+    await single;
+    expect(useModelsStore.getState().cache).toBeNull();
+    expect(useModelsStore.getState().reloadPendingUntil).toBeGreaterThan(0);
+
+    seedModelsCache();
+    h.all();
+    const all = h.confirm();
+    h.resolve([{ id: 'one.json', success: true }]);
+    await all;
+    expect(useModelsStore.getState().cache).toBeNull();
+    expect(useModelsStore.getState().reloadPendingUntil).toBeGreaterThan(0);
   });
 });

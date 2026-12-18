@@ -12,7 +12,7 @@ import { useTranslation } from 'react-i18next';
 import { apiClient, authFilesApi, type AuthFileFieldsPatch } from '@/services/api';
 import { notifyAuthFilesChanged } from '@/features/authFiles/authFilesEvents';
 import type { AuthFileItem } from '@/types';
-import { useNotificationStore } from '@/stores';
+import { useModelsStore, useNotificationStore } from '@/stores';
 import {
   applyAuthFileWebsockets,
   applyAuthFileUsingApi,
@@ -842,6 +842,7 @@ export function useAuthFilesPrefixProxyEditor(
     try {
       await authFilesApi.patchFields(name, payload);
       if (!isCurrentEditor()) return;
+      useModelsStore.getState().invalidateAfterMutation();
       onFilesMutated?.([name]);
       notifyAuthFilesChanged();
       showNotification(t('auth_files.prefix_proxy_saved_success', { name }), 'success');

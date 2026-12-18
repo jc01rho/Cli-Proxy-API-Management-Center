@@ -8,7 +8,7 @@ import {
   isWildcardRule,
   normalizeExcludedRules,
 } from '@/components/excludedModels';
-import { useAuthStore, useNotificationStore, useThemeStore } from '@/stores';
+import { useAuthStore, useModelsStore, useNotificationStore, useThemeStore } from '@/stores';
 import { authFilesApi } from '@/services/api';
 import {
   getAuthFileIcon,
@@ -150,6 +150,7 @@ export function AuthFilesOAuthExcludedEditPage() {
         authFilesApi.deleteOauthExcludedEntry
       );
       if (!outcome) return;
+      useModelsStore.getState().invalidateAfterMutation();
       setKeepProviders(outcome.failed);
       const current = await data.reload();
       if (!current) return;

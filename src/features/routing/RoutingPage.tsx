@@ -15,13 +15,14 @@ import { Skeleton } from '@/components/ui/Skeleton';
 import { useHeaderRefresh } from '@/hooks/useHeaderRefresh';
 import { useRevealGroup } from '@/hooks/motion';
 import { useUnsavedChangesGuard } from '@/hooks/useUnsavedChangesGuard';
+import { apiClient } from '@/services/api/client';
 import {
   RoutingConflictError,
   buildRoutingBoard,
   routingApi,
   type RoutingApplyResult,
 } from '@/services/api/routing';
-import { useAuthStore, useConfigStore, useNotificationStore, useThemeStore } from '@/stores';
+import { useAuthStore, useConfigStore, useModelsStore, useNotificationStore, useThemeStore } from '@/stores';
 import type { ResolvedTheme } from '@/types';
 import type {
   RoutingBoard,
@@ -298,17 +299,25 @@ export function RoutingPage() {
 
   const save = async () => {
     if (!board || !plan || saving) return;
+    const revision = apiClient.getConnectionRevision();
     setSaving(true);
     try {
       const result = await routingApi.applyPlan(board, plan);
+      if (revision !== apiClient.getConnectionRevision()) return;
+      if (result.applied.length > 0) {
+        useModelsStore.getState().invalidateAfterMutation();
+      }
       reportResult(result);
     } catch (err) {
+      if (revision !== apiClient.getConnectionRevision()) return;
       showNotification(getErrorMessage(err, t('common.unknown_error')), 'error');
     } finally {
       setSaving(false);
       setReviewOpen(false);
       allowNextNavigation();
-      await load();
+      if (revision === apiClient.getConnectionRevision()) {
+        await load();
+      }
     }
   };
 

@@ -30,6 +30,7 @@ import {
 } from '@/stores';
 import { apiClient, configApi, modelsApi, versionApi } from '@/services/api';
 import { useApiKeyForModels } from '@/hooks/useApiKeysForModels';
+import { useHeaderRefresh } from '@/hooks/useHeaderRefresh';
 import { useRevealGroup } from '@/hooks/motion';
 import { formatDateTimeValue } from '@/utils/format';
 import { compareVersions } from '@/utils/compareVersions';
@@ -172,6 +173,7 @@ export function SystemPage() {
   const modelsRequestId = useRef(0);
   const catalogRequestId = useRef(0);
   const versionTapTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const reloadTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const pageRef = useRevealGroup<HTMLDivElement>();
   const [query, setQuery] = useState('');
@@ -213,10 +215,18 @@ export function SystemPage() {
 
   const resolveApiKey = useApiKeyForModels();
 
+  const clearReloadTimer = useCallback(() => {
+    if (reloadTimerRef.current) {
+      clearTimeout(reloadTimerRef.current);
+      reloadTimerRef.current = null;
+    }
+  }, []);
+
   const fetchModels = async ({
     forceRefresh = false,
     notify = false,
   }: { forceRefresh?: boolean; notify?: boolean } = {}) => {
+    clearReloadTimer();
     const requestId = ++modelsRequestId.current;
     const revision = apiClient.getConnectionRevision();
     const isCurrent = () =>
@@ -244,6 +254,16 @@ export function SystemPage() {
           t('system_info.models_refresh_success', { count: list.length }),
           'success'
         );
+      }
+      const remainingMs = useModelsStore.getState().reloadPendingUntil - Date.now();
+      if (remainingMs > 0) {
+        // Revalidate once after the backend async config-reload window finishes.
+        reloadTimerRef.current = setTimeout(() => {
+          reloadTimerRef.current = null;
+          if (isCurrent()) {
+            void fetchModelsRef.current({ forceRefresh: true });
+          }
+        }, remainingMs + 100);
       }
     } catch (err: unknown) {
       if (!isCurrent()) return;
@@ -433,19 +453,33 @@ export function SystemPage() {
     detailedAPIErrorBodyLogLimit,
   ]);
 
+  const fetchModelsRef = useRef(fetchModels);
+  useEffect(() => {
+    fetchModelsRef.current = fetchModels;
+  });
+
+  const handleHeaderRefresh = useCallback(
+    () => fetchModelsRef.current({ forceRefresh: true }),
+    []
+  );
+  useHeaderRefresh(handleHeaderRefresh, connectionStatus === 'connected');
+
   useEffect(() => {
     return () => {
       if (versionTapTimer.current) {
         clearTimeout(versionTapTimer.current);
       }
+      clearReloadTimer();
     };
-  }, []);
+  }, [clearReloadTimer]);
 
   useEffect(() => {
+    clearReloadTimer();
     setModelsRequestLoading(false);
     setSyncingModelCatalog(false);
-    fetchModels();
+    void fetchModels({ forceRefresh: true });
     return () => {
+      clearReloadTimer();
       modelsRequestId.current += 1;
       catalogRequestId.current += 1;
     };

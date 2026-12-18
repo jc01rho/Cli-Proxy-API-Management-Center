@@ -42,6 +42,7 @@ import {
   useLoginTransitionStore,
   useConfigStore,
   useLanguageStore,
+  useModelsStore,
   useNotificationStore,
   useThemeStore,
 } from '@/stores';
@@ -792,6 +793,7 @@ export function MainLayout() {
 
   const handleRefreshAll = async () => {
     clearCache();
+    useModelsStore.getState().clearCache();
     const results = await Promise.allSettled([
       fetchConfig(true),
       loadPluginResources(),

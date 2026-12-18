@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useAuthStore, useConfigStore, useNotificationStore } from '@/stores';
+import { useAuthStore, useConfigStore, useModelsStore, useNotificationStore } from '@/stores';
 import { oauthApi, pluginsApi } from '@/services/api';
 import { getErrorMessage, isRecord } from '@/utils/helpers';
 import { notifyAuthFilesChanged } from '@/features/authFiles/authFilesEvents';
@@ -162,6 +162,7 @@ export function useOAuthFlows({ providerCards, isFocused }: UseOAuthFlowsOptions
   const completeProviderAuth = (provider: string) => {
     const resetAttempt = attempts.current.begin(provider);
     notifyAuthFilesChanged();
+    useModelsStore.getState().invalidateAfterMutation();
     recordCredentialAdded();
     updateProviderState(provider, {
       url: undefined,

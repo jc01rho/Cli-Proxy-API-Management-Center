@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { apiClient, pluginsApi } from '@/services/api';
-import { useConfigStore, useNotificationStore } from '@/stores';
+import { useConfigStore, useModelsStore, useNotificationStore } from '@/stores';
 import { getErrorMessage, isRecord } from '@/utils/helpers';
 import type { PluginListEntry, PluginListResponse } from '@/types';
 import {
@@ -141,12 +141,16 @@ export function useInstalledPlugins({ connected, onMutated }: UseInstalledPlugin
 
   const togglePlugin = async (plugin: PluginListEntry, enabled: boolean) => {
     if (deletingID) return;
+    const revision = apiClient.getConnectionRevision();
     setMutatingID(plugin.id);
     setPendingToggle({ id: plugin.id, enabled });
     try {
       await pluginsApi.updateEnabled(plugin.id, enabled);
+      if (revision !== apiClient.getConnectionRevision()) return;
       clearConfigCache();
+      useModelsStore.getState().invalidateAfterMutation();
       const status = await waitForPluginRuntimeState(plugin.id, enabled);
+      if (revision !== apiClient.getConnectionRevision()) return;
       if (status === 'ready') {
         notifyPluginResourcesChanged();
         showNotification(t('plugin_management.toggle_success'), 'success');
@@ -161,6 +165,7 @@ export function useInstalledPlugins({ connected, onMutated }: UseInstalledPlugin
         );
       }
     } catch (err: unknown) {
+      if (revision !== apiClient.getConnectionRevision()) return;
       showNotification(
         `${t('plugin_management.toggle_failed')}: ${getErrorMessage(
           err,
@@ -191,7 +196,9 @@ export function useInstalledPlugins({ connected, onMutated }: UseInstalledPlugin
         setMutatingID(plugin.id);
         try {
           const result = await pluginsApi.deletePlugin(plugin.id);
+          if (revision !== apiClient.getConnectionRevision()) return;
           clearConfigCache();
+          useModelsStore.getState().invalidateAfterMutation();
           if (editingPlugin?.id === plugin.id) {
             setEditingPlugin(null);
             setDraft(null);
@@ -237,15 +244,19 @@ export function useInstalledPlugins({ connected, onMutated }: UseInstalledPlugin
       return;
     }
 
+    const revision = apiClient.getConnectionRevision();
     setMutatingID(editingPlugin.id);
     try {
       await pluginsApi.patchConfig(editingPlugin.id, patch);
+      if (revision !== apiClient.getConnectionRevision()) return;
       clearConfigCache();
+      useModelsStore.getState().invalidateAfterMutation();
       const enabledChanged =
         typeof patch.enabled === 'boolean' && patch.enabled !== editingPlugin.enabled;
       const status = enabledChanged
         ? await waitForPluginRuntimeState(editingPlugin.id, patch.enabled === true)
         : await load().then((): PluginRuntimeWaitStatus => 'ready');
+      if (revision !== apiClient.getConnectionRevision()) return;
       if (status === 'ready') {
         notifyPluginResourcesChanged();
       }
@@ -265,6 +276,7 @@ export function useInstalledPlugins({ connected, onMutated }: UseInstalledPlugin
         );
       }
     } catch (err: unknown) {
+      if (revision !== apiClient.getConnectionRevision()) return;
       showNotification(
         `${t('plugin_management.save_failed')}: ${getErrorMessage(
           err,

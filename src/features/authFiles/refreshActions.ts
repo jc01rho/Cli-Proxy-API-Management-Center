@@ -2,6 +2,7 @@ import type { Dispatch, SetStateAction } from 'react';
 import type { TFunction } from 'i18next';
 import type { AuthFileRefreshResult } from '@/services/api/authFiles';
 import type { AuthFileItem, NotificationType } from '@/types';
+import { useModelsStore } from '@/stores/useModelsStore';
 import { isRuntimeOnlyAuthFile, supportsAuthFileManualRefresh } from './constants';
 import { getAuthFileRefreshKey } from './manualRefresh';
 
@@ -70,6 +71,7 @@ export async function refreshAuthFile(
     await deps.requestManualRefresh(name, String(item.authIndex ?? '').trim() || undefined);
     if (!isCurrent()) return;
     deps.invalidateInFlightLoads();
+    useModelsStore.getState().invalidateAfterMutation();
     deps.showNotification(deps.t('auth_files.manual_refresh_requested', { name }), 'info');
     deps.notifyAuthFilesChanged();
     deps.onFilesMutated([name]);
@@ -126,6 +128,7 @@ export function refreshAllAuthFiles(
         if (isCurrent()) {
           deps.setRefreshingAllCredentials(false);
           deps.invalidateInFlightLoads();
+          useModelsStore.getState().invalidateAfterMutation();
           deps.onFilesMutated();
           deps.notifyAuthFilesChanged();
           await deps.reloadFiles();

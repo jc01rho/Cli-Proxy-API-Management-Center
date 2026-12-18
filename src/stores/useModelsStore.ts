@@ -7,6 +7,8 @@ import { modelsApi } from '@/services/api/models';
 import { CACHE_EXPIRY_MS } from '@/utils/constants';
 import type { ModelInfo } from '@/utils/models';
 
+export const POST_MUTATION_RELOAD_GRACE_MS = 3500;
+
 interface ModelsCache {
   data: ModelInfo[];
   timestamp: number;
@@ -21,9 +23,12 @@ interface ModelsState {
   loading: boolean;
   error: string | null;
   cache: ModelsCache | null;
+  /** Timestamp until which the backend may still be asynchronously reloading after a config/auth mutation. */
+  reloadPendingUntil: number;
 
   fetchModels: (apiBase: string, apiKey?: PublicApiKey, forceRefresh?: boolean) => Promise<ModelInfo[]>;
   clearCache: () => void;
+  invalidateAfterMutation: (graceMs?: number) => void;
   isCacheValid: (apiBase: string, apiKey?: string) => boolean;
 }
 
@@ -34,6 +39,7 @@ export const useModelsStore = create<ModelsState>((set, get) => ({
   loading: false,
   error: null,
   cache: null,
+  reloadPendingUntil: 0,
 
   fetchModels: async (apiBase, apiKey, forceRefresh = false) => {
     const requestId = (modelsRequestToken += 1);
@@ -51,15 +57,22 @@ export const useModelsStore = create<ModelsState>((set, get) => ({
         return cache.data;
       }
 
+      const requestStartedAt = Date.now();
       const list = await modelsApi.fetchModels(apiBase, apiKeyScope || undefined);
       // 清空缓存或后续加载已接管状态时，旧请求仅向调用方返回，不再写入 store。
       if (requestId !== modelsRequestToken) return list;
       const now = Date.now();
+      const { reloadPendingUntil } = get();
+      const withinReloadWindow = requestStartedAt < reloadPendingUntil;
 
       set({
         models: list,
         loading: false,
-        cache: { data: list, timestamp: now, apiBase, apiKey: apiKeyScope },
+        // Avoid pinning a pre-reload /v1/models snapshot for 30s right after a mutation.
+        cache: withinReloadWindow
+          ? null
+          : { data: list, timestamp: now, apiBase, apiKey: apiKeyScope },
+        reloadPendingUntil: withinReloadWindow ? reloadPendingUntil : 0,
       });
 
       return list;
@@ -82,15 +95,29 @@ export const useModelsStore = create<ModelsState>((set, get) => ({
 
   clearCache: () => {
     modelsRequestToken += 1;
-    set({ cache: null, models: [], loading: false, error: null });
+    set({ cache: null, models: [], loading: false, error: null, reloadPendingUntil: 0 });
+  },
+
+  invalidateAfterMutation: (graceMs = POST_MUTATION_RELOAD_GRACE_MS) => {
+    modelsRequestToken += 1;
+    const normalizedGrace = Number.isFinite(graceMs) && graceMs > 0 ? graceMs : 0;
+    set({
+      cache: null,
+      models: [],
+      loading: false,
+      error: null,
+      reloadPendingUntil: normalizedGrace > 0 ? Date.now() + normalizedGrace : 0,
+    });
   },
 
   isCacheValid: (apiBase, apiKey) => {
-    const { cache } = get();
+    const { cache, reloadPendingUntil } = get();
     if (!cache) return false;
+    const now = Date.now();
+    if (now < reloadPendingUntil) return false;
     if (cache.apiBase !== apiBase) return false;
     const apiKeyScope = apiKey?.trim() || '';
     if ((cache.apiKey || '') !== apiKeyScope) return false;
-    return Date.now() - cache.timestamp < CACHE_EXPIRY_MS;
+    return now - cache.timestamp < CACHE_EXPIRY_MS;
   },
 }));

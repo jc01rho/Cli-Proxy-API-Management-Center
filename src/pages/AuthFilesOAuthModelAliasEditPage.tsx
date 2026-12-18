@@ -4,7 +4,7 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { IconChevronUp, IconSearch } from '@/components/ui/icons';
 import { InfoTip } from '@/components/ui/Tooltip';
 import { ModelMappingDiagram, type ModelMappingDiagramRef } from '@/components/modelAlias';
-import { useAuthStore, useNotificationStore, useThemeStore } from '@/stores';
+import { useAuthStore, useModelsStore, useNotificationStore, useThemeStore } from '@/stores';
 import { authFilesApi } from '@/services/api';
 import {
   getAuthFileIcon,
@@ -263,6 +263,7 @@ export function AuthFilesOAuthModelAliasEditPage() {
         authFilesApi.deleteOauthModelAlias
       );
       if (!outcome) return;
+      useModelsStore.getState().invalidateAfterMutation();
       setKeepProviders(outcome.failed);
       const current = await data.reload();
       if (!current) return;

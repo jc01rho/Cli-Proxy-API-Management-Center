@@ -6,6 +6,7 @@ import iconCodex from '@/assets/icons/codex.svg';
 import { authFilesApi } from '@/services/api/authFiles';
 import { captureSiwcBindingApi, oauthApi, type SiwcBindResponse } from '@/services/api/oauth';
 import { useAuthStore } from '@/stores/useAuthStore';
+import { useModelsStore } from '@/stores/useModelsStore';
 import type { AuthFileItem } from '@/types';
 import { formatDateTimeValue } from '@/utils/format';
 import { notifyAuthFilesChanged } from '@/features/authFiles/authFilesEvents';
@@ -136,6 +137,7 @@ export function SiwcBindDialog({ open, onClose, onViewAuthFiles }: SiwcBindDialo
             if (result.status === 'ok') {
               startup.complete();
               notifyAuthFilesChanged();
+              useModelsStore.getState().invalidateAfterMutation();
             }
             return result.status === 'wait';
           },

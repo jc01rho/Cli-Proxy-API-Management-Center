@@ -4,6 +4,7 @@ import { Modal } from '@/components/ui/Modal';
 import { IconExternalLink, IconLoader2 } from '@/components/ui/icons';
 import iconCodex from '@/assets/icons/codex.svg';
 import { authFilesApi } from '@/services/api/authFiles';
+import { apiClient } from '@/services/api/client';
 import { captureSiwcBindingApi, oauthApi, type SiwcBindResponse } from '@/services/api/oauth';
 import { useAuthStore } from '@/stores/useAuthStore';
 import { useModelsStore } from '@/stores/useModelsStore';
@@ -102,6 +103,7 @@ export function SiwcBindDialog({ open, onClose, onViewAuthFiles }: SiwcBindDialo
       setTimeout: (fn, delay) => window.setTimeout(fn, delay),
       clearTimeout: (timer) => window.clearTimeout(timer),
     });
+    const revision = apiClient.getConnectionRevision();
     const attempt = attempts.begin(name);
     attemptRef.current = attempt;
     const api = captureSiwcBindingApi();
@@ -133,6 +135,11 @@ export function SiwcBindDialog({ open, onClose, onViewAuthFiles }: SiwcBindDialo
               ? Promise.resolve({ status: 'expired' as const })
               : oauthApi.getAuthStatus(state, attempt.signal),
           (result) => {
+            if (revision !== apiClient.getConnectionRevision()) {
+              attempt.invalidate();
+              startup.close();
+              return false;
+            }
             setPhase(result.status);
             if (result.status === 'ok') {
               startup.complete();

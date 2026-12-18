@@ -793,7 +793,7 @@ export function MainLayout() {
 
   const handleRefreshAll = async () => {
     clearCache();
-    useModelsStore.getState().clearCache();
+    useModelsStore.getState().invalidateCache();
     const results = await Promise.allSettled([
       fetchConfig(true),
       loadPluginResources(),

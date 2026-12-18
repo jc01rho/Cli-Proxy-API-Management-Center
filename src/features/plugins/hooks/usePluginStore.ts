@@ -165,6 +165,9 @@ export function usePluginStore({ connected, actionBusy, onInstallSettled }: UseP
           !installedState.plugin?.installed ||
           !installedState.plugin.configured
         ) {
+          if (installedState.timedOut) {
+            useModelsStore.getState().invalidateAfterMutation();
+          }
           showNotification(t('plugin_store.status_pending'), 'warning');
           return;
         }
@@ -203,9 +206,14 @@ export function usePluginStore({ connected, actionBusy, onInstallSettled }: UseP
             !registeredState.plugin?.registered ||
             !registeredState.plugin.effectiveEnabled
           ) {
+            if (registeredState.timedOut) {
+              useModelsStore.getState().invalidateAfterMutation();
+            }
             showNotification(t('plugin_store.registration_pending'), 'warning');
             return;
           }
+          // Re-open the grace window after plugin registration settles, as polling can exceed 3.5s.
+          useModelsStore.getState().invalidateAfterMutation();
           notifyPluginResourcesChanged();
         }
 
@@ -214,13 +222,16 @@ export function usePluginStore({ connected, actionBusy, onInstallSettled }: UseP
           'success'
         );
       } catch (err: unknown) {
-        if (revision !== apiClient.getConnectionRevision()) return;
-        showNotification(`${t(failedKey)}: ${getErrorMessage(err, t(failedKey))}`, 'error');
+        if (revision === apiClient.getConnectionRevision()) {
+          showNotification(`${t(failedKey)}: ${getErrorMessage(err, t(failedKey))}`, 'error');
+        }
         throw err;
       } finally {
         setInstallingKey('');
         // The installed list is a separate endpoint; refresh it whatever the outcome.
-        onInstallSettledRef.current();
+        if (revision === apiClient.getConnectionRevision()) {
+          onInstallSettledRef.current();
+        }
       }
     },
     [apiBase, clearConfigCache, installBlocked, managementKey, showNotification, t]

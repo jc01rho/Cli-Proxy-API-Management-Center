@@ -9,7 +9,12 @@ import {
 } from '@/features/providers/useProviderWorkbench';
 import type { ProviderEntryFormInput } from '@/features/providers/types';
 import { useVertexImport } from '@/features/oauth/hooks/useVertexImport';
-import { apiClient, configApi, providersApi } from '@/services/api';
+import { useOAuthFlows } from '@/features/oauth/hooks/useOAuthFlows';
+import {
+  RELOAD_REVALIDATION_BUFFER_MS,
+  scheduleModelsReloadRevalidation,
+} from '@/hooks/useModelsReloadRevalidation';
+import { apiClient, configApi, oauthApi, providersApi } from '@/services/api';
 import { vertexApi } from '@/services/api/vertex';
 import { normalizeConfigResponse } from '@/services/api/transformers';
 import { useAuthStore, useConfigStore, useModelsStore, useNotificationStore } from '@/stores';
@@ -18,8 +23,14 @@ import type { ProviderSource } from '@/types';
 const initialAuth = useAuthStore.getState();
 const initialConfig = useConfigStore.getState();
 const initialNotifications = useNotificationStore.getState();
+const originalWindow = globalThis.window;
 
 afterEach(() => {
+  if (originalWindow === undefined) {
+    Reflect.deleteProperty(globalThis, 'window');
+  } else {
+    Reflect.set(globalThis, 'window', originalWindow);
+  }
   mockRestoreAll();
   useAuthStore.setState(initialAuth);
   useConfigStore.setState(initialConfig);
@@ -232,6 +243,117 @@ describe('vertex credential import model cache invalidation', () => {
       seedModelsCache();
       pending.resolve({ status: 'ok', project_id: 'proj', email: 'v@example.test' });
       await importRun;
+
+      if (stale) {
+        expectModelsCacheUntouched();
+      } else {
+        expectModelsInvalidated();
+      }
+    }
+  );
+});
+
+describe('reload revalidation scheduling', () => {
+  test('schedules one revalidation after reloadPendingUntil + buffer and supports cancellation', () => {
+    let currentNow = 10_000;
+    let nextId = 1;
+    const timers = new Map<number, { fn: () => void; delay: number }>();
+    let cleared = 0;
+    let calls = 0;
+    const clock = {
+      now: () => currentNow,
+      setTimer: (fn: () => void, delayMs: number) => {
+        const id = nextId++;
+        timers.set(id, { fn, delay: delayMs });
+        return id;
+      },
+      clearTimer: (id: number) => {
+        cleared += 1;
+        timers.delete(id);
+      },
+    };
+
+    const cancelActive = scheduleModelsReloadRevalidation(13_500, () => (calls += 1), clock);
+    expect(timers.size).toBe(1);
+    expect([...timers.values()][0].delay).toBe(3_500 + RELOAD_REVALIDATION_BUFFER_MS);
+    [...timers.values()][0].fn();
+    expect(calls).toBe(1);
+
+    const cancelCancelled = scheduleModelsReloadRevalidation(13_500, () => (calls += 1), clock);
+    expect(timers.size).toBe(2);
+    cancelCancelled();
+    expect(cleared).toBe(1);
+    expect(timers.size).toBe(1);
+    cancelActive();
+    expect(timers.size).toBe(0);
+
+    currentNow = 13_500;
+    const cancelPast = scheduleModelsReloadRevalidation(13_500, () => (calls += 1), clock);
+    expect(timers.size).toBe(0);
+    cancelPast();
+  });
+});
+
+describe('OAuth flow model cache invalidation', () => {
+  test.each([false, true])(
+    'invalidates cached models on completion only when connection revision stays current (stale=%s)',
+    async (stale) => {
+      let revision = 1;
+      track(spyOn(apiClient, 'getConnectionRevision').mockImplementation(() => revision));
+      const timers = new Map<number, () => void>();
+      let nextTimerId = 1;
+      Reflect.set(globalThis, 'window', {
+        setTimeout: (fn: () => void) => {
+          const id = nextTimerId++;
+          timers.set(id, fn);
+          return id;
+        },
+        clearTimeout: (id: number) => {
+          timers.delete(id);
+        },
+        dispatchEvent: () => true,
+      });
+
+      track(
+        spyOn(oauthApi, 'startAuth').mockResolvedValue({
+          status: 'ok',
+          url: 'https://auth.invalid/start',
+          state: 'state-1',
+        })
+      );
+      const pollDeferred = Promise.withResolvers<{ status: 'ok' | 'wait' | 'error' }>();
+      track(spyOn(oauthApi, 'getAuthStatus').mockReturnValue(pollDeferred.promise));
+
+      let flows!: ReturnType<typeof useOAuthFlows>;
+      function Harness() {
+        flows = useOAuthFlows({
+          providerCards: [
+            {
+              id: 'codex',
+              kind: 'builtin',
+              label: 'Codex',
+              titleKey: 'auth_login.codex_oauth_title',
+              icon: '',
+              flow: 'browser',
+            },
+          ],
+          isFocused: () => true,
+        });
+        return null;
+      }
+      renderToStaticMarkup(createElement(Harness));
+
+      await flows.startAuth('codex');
+      expect(timers.size).toBe(1);
+      seedModelsCache();
+      const triggerPoll = [...timers.values()][0];
+      timers.clear();
+      triggerPoll();
+
+      if (stale) revision = 2;
+      pollDeferred.resolve({ status: 'ok' });
+      await Promise.resolve();
+      await Promise.resolve();
 
       if (stale) {
         expectModelsCacheUntouched();

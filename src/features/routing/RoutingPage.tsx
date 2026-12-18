@@ -310,6 +310,8 @@ export function RoutingPage() {
       reportResult(result);
     } catch (err) {
       if (revision !== apiClient.getConnectionRevision()) return;
+      // applyPlan writes credentials individually before PATCH /config and may have mutated some.
+      useModelsStore.getState().invalidateAfterMutation();
       showNotification(getErrorMessage(err, t('common.unknown_error')), 'error');
     } finally {
       setSaving(false);

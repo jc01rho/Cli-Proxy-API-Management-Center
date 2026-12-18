@@ -7,6 +7,9 @@ import { modelsApi } from '@/services/api/models';
 import { CACHE_EXPIRY_MS } from '@/utils/constants';
 import type { ModelInfo } from '@/utils/models';
 
+// Backend config/auth saves reload the runtime registry asynchronously via
+// reloadConfigAfterManagementSaveAsync without returning a completion token on /v1/models.
+// Keep this heuristic window slightly longer than typical local reload latency.
 export const POST_MUTATION_RELOAD_GRACE_MS = 3500;
 
 interface ModelsCache {
@@ -28,6 +31,7 @@ interface ModelsState {
 
   fetchModels: (apiBase: string, apiKey?: PublicApiKey, forceRefresh?: boolean) => Promise<ModelInfo[]>;
   clearCache: () => void;
+  invalidateCache: () => void;
   invalidateAfterMutation: (graceMs?: number) => void;
   isCacheValid: (apiBase: string, apiKey?: string) => boolean;
 }
@@ -98,12 +102,16 @@ export const useModelsStore = create<ModelsState>((set, get) => ({
     set({ cache: null, models: [], loading: false, error: null, reloadPendingUntil: 0 });
   },
 
+  invalidateCache: () => {
+    modelsRequestToken += 1;
+    set({ cache: null, loading: false, error: null });
+  },
+
   invalidateAfterMutation: (graceMs = POST_MUTATION_RELOAD_GRACE_MS) => {
     modelsRequestToken += 1;
     const normalizedGrace = Number.isFinite(graceMs) && graceMs > 0 ? graceMs : 0;
     set({
       cache: null,
-      models: [],
       loading: false,
       error: null,
       reloadPendingUntil: normalizedGrace > 0 ? Date.now() + normalizedGrace : 0,

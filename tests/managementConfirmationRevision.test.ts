@@ -6,11 +6,20 @@ import { useQuotaActions } from '@/features/quota/hooks/useQuotaActions';
 import { QUOTA_ADAPTERS } from '@/features/quota/providers';
 import { apiClient, pluginsApi } from '@/services/api';
 import { useModelsStore, useNotificationStore, useQuotaStore } from '@/stores';
+import { POST_MUTATION_RELOAD_GRACE_MS } from '@/stores/useModelsStore';
 import type { PluginListEntry } from '@/types';
 
 const initial = useNotificationStore.getState();
 const initialQuota = useQuotaStore.getState();
+const originalNow = Date.now;
+const originalWindow = globalThis.window;
 afterEach(() => {
+  Date.now = originalNow;
+  if (originalWindow === undefined) {
+    Reflect.deleteProperty(globalThis, 'window');
+  } else {
+    Reflect.set(globalThis, 'window', originalWindow);
+  }
   mock.restore();
   useNotificationStore.setState(initial);
   useQuotaStore.setState(initialQuota);
@@ -120,6 +129,51 @@ test.each([true, false])('plugin toggle invalidates cached models only when conn
   }
 });
 
+
+test('plugin toggle re-opens reload grace window after waitForPluginRuntimeState reaches ready beyond initial grace window', async () => {
+  let now = 10_000;
+  Date.now = () => now;
+  const scheduled: Array<() => void> = [];
+  Reflect.set(globalThis, 'window', {
+    setTimeout: (fn: () => void) => {
+      scheduled.push(fn);
+      return scheduled.length;
+    },
+    clearTimeout: () => {},
+    dispatchEvent: () => true,
+  });
+
+  spyOn(apiClient, 'getConnectionRevision').mockReturnValue(1);
+  spyOn(pluginsApi, 'updateEnabled').mockResolvedValue({ status: 'ok' });
+  spyOn(pluginsApi, 'list')
+    .mockResolvedValueOnce({
+      plugins: [samplePlugin({ enabled: true, registered: false, effectiveEnabled: false })],
+      pluginsEnabled: true,
+      pluginsDir: '',
+    })
+    .mockResolvedValueOnce({
+      plugins: [samplePlugin({ enabled: true, registered: true, effectiveEnabled: true })],
+      pluginsEnabled: true,
+      pluginsDir: '',
+    });
+
+  const actions = renderHook(() => useInstalledPlugins({ connected: true, onMutated: mock() }));
+  seedModelsCache();
+  const toggleRun = actions.togglePlugin(samplePlugin({ enabled: false, registered: false, effectiveEnabled: false }), true);
+
+  await Promise.resolve();
+  await Promise.resolve();
+  expect(useModelsStore.getState().reloadPendingUntil).toBe(10_000 + POST_MUTATION_RELOAD_GRACE_MS);
+  expect(scheduled).toHaveLength(1);
+
+  now = 15_000;
+  scheduled.shift()!();
+  await toggleRun;
+
+  expect(useModelsStore.getState().cache).toBeNull();
+  expect(useModelsStore.getState().reloadPendingUntil).toBe(15_000 + POST_MUTATION_RELOAD_GRACE_MS);
+  expect(useNotificationStore.getState().notifications.at(-1)?.type).toBe('success');
+});
 
 test.each([true, false])('quota redemption with changed revision: %s', async (changed) => {
   const revision = spyOn(apiClient, 'getConnectionRevision').mockReturnValue(1);

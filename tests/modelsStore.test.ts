@@ -141,7 +141,7 @@ describe('models cache request isolation', () => {
 
     useModelsStore.getState().invalidateAfterMutation();
     expect(useModelsStore.getState()).toMatchObject({
-      models: [],
+      models: [{ name: 'old-model' }],
       cache: null,
       loading: false,
       error: null,
@@ -202,5 +202,33 @@ describe('models cache request isolation', () => {
     expect(useModelsStore.getState().reloadPendingUntil).toBe(33_000);
     useModelsStore.getState().clearCache();
     expect(useModelsStore.getState().reloadPendingUntil).toBe(0);
+  });
+
+  it('invalidateCache clears cache and isolates in-flight requests while keeping models and reload grace window', async () => {
+    const now = 40_000;
+    Date.now = () => now;
+    const inFlight = deferred();
+    spyOn(modelsApi, 'fetchModels')
+      .mockResolvedValueOnce([{ name: 'initial-model' }])
+      .mockReturnValueOnce(inFlight.promise);
+
+    await useModelsStore.getState().fetchModels('https://proxy.invalid');
+    useModelsStore.getState().invalidateAfterMutation(3_000);
+    const pending = useModelsStore.getState().fetchModels('https://proxy.invalid');
+    useModelsStore.getState().invalidateCache();
+
+    expect(useModelsStore.getState()).toMatchObject({
+      models: [{ name: 'initial-model' }],
+      cache: null,
+      loading: false,
+      error: null,
+      reloadPendingUntil: 43_000,
+    });
+
+    inFlight.resolve([{ name: 'stale-response' }]);
+    await pending;
+    expect(useModelsStore.getState().models).toEqual([{ name: 'initial-model' }]);
+    expect(useModelsStore.getState().cache).toBeNull();
+    expect(useModelsStore.getState().reloadPendingUntil).toBe(43_000);
   });
 });

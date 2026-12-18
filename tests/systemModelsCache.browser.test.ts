@@ -78,12 +78,14 @@ test.skipIf(!origin || !playwright)(
         }
       );
 
+      const initialModelsReady = page.waitForResponse(
+        (response) => response.url().endsWith('/v1/models') && response.ok()
+      );
       await page.goto(`${origin}/#/dashboard`);
       await page.locator('input[type=password]').fill('fixture');
       await page.getByRole('button', { name: 'Login', exact: true }).click();
       await page.waitForURL('**/#/dashboard');
-
-      await page.getByText('1').first().waitFor();
+      await initialModelsReady;
 
       await page.locator('a[href="#/ai-providers"]').click();
       await page.getByRole('button', { name: 'firebat-morse' }).waitFor();
@@ -215,6 +217,7 @@ test.skipIf(!origin || !playwright)(
       const yamlReady = page.waitForResponse('**/v8/management/config.yaml');
       await page.locator('a[href="#/config"]').click();
       await yamlReady;
+      await page.getByRole('spinbutton').first().waitFor();
       await page.getByRole('spinbutton').first().fill('8318');
       await page.getByRole('button', { name: 'Save changes', exact: true }).click();
       const diffDialog = page.getByRole('dialog');

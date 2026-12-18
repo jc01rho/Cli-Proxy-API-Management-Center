@@ -152,9 +152,14 @@ export function useInstalledPlugins({ connected, onMutated }: UseInstalledPlugin
       const status = await waitForPluginRuntimeState(plugin.id, enabled);
       if (revision !== apiClient.getConnectionRevision()) return;
       if (status === 'ready') {
+        // Re-open the grace window after plugin registration settles, as polling can exceed 3.5s.
+        useModelsStore.getState().invalidateAfterMutation();
         notifyPluginResourcesChanged();
         showNotification(t('plugin_management.toggle_success'), 'success');
       } else {
+        if (status === 'timeout') {
+          useModelsStore.getState().invalidateAfterMutation();
+        }
         showNotification(
           t(
             status === 'globalDisabled'
@@ -176,7 +181,9 @@ export function useInstalledPlugins({ connected, onMutated }: UseInstalledPlugin
     } finally {
       setPendingToggle(null);
       setMutatingID('');
-      onMutatedRef.current();
+      if (revision === apiClient.getConnectionRevision()) {
+        onMutatedRef.current();
+      }
     }
   };
 
@@ -204,6 +211,7 @@ export function useInstalledPlugins({ connected, onMutated }: UseInstalledPlugin
             setDraft(null);
           }
           await load();
+          if (revision !== apiClient.getConnectionRevision()) return;
           onMutatedRef.current();
           notifyPluginResourcesChanged();
           showNotification(t('plugin_management.delete_success'), 'success');
@@ -211,6 +219,7 @@ export function useInstalledPlugins({ connected, onMutated }: UseInstalledPlugin
             showNotification(t('plugin_management.delete_restart_required'), 'warning');
           }
         } catch (err: unknown) {
+          if (revision !== apiClient.getConnectionRevision()) return;
           const restartRequired = hasRestartRequiredError(err);
           const fallback = restartRequired
             ? t('plugin_management.delete_restart_required')
@@ -258,7 +267,10 @@ export function useInstalledPlugins({ connected, onMutated }: UseInstalledPlugin
         : await load().then((): PluginRuntimeWaitStatus => 'ready');
       if (revision !== apiClient.getConnectionRevision()) return;
       if (status === 'ready') {
+        useModelsStore.getState().invalidateAfterMutation();
         notifyPluginResourcesChanged();
+      } else if (status === 'timeout') {
+        useModelsStore.getState().invalidateAfterMutation();
       }
       onMutatedRef.current();
       setEditingPlugin(null);

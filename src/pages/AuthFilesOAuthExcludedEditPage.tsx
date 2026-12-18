@@ -9,7 +9,7 @@ import {
   normalizeExcludedRules,
 } from '@/components/excludedModels';
 import { useAuthStore, useModelsStore, useNotificationStore, useThemeStore } from '@/stores';
-import { authFilesApi } from '@/services/api';
+import { apiClient, authFilesApi } from '@/services/api';
 import {
   getAuthFileIcon,
   getTypeLabel,
@@ -142,6 +142,7 @@ export function AuthFilesOAuthExcludedEditPage() {
 
   const handleSave = useCallback(async () => {
     if (saving) return;
+    const revision = apiClient.getConnectionRevision();
     setSaving(true);
     try {
       const outcome = await runSavePlan(
@@ -149,7 +150,7 @@ export function AuthFilesOAuthExcludedEditPage() {
         authFilesApi.saveOauthExcludedModels,
         authFilesApi.deleteOauthExcludedEntry
       );
-      if (!outcome) return;
+      if (!outcome || revision !== apiClient.getConnectionRevision()) return;
       useModelsStore.getState().invalidateAfterMutation();
       setKeepProviders(outcome.failed);
       const current = await data.reload();

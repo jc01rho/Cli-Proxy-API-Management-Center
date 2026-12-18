@@ -212,5 +212,15 @@ describe('auth file status identity', () => {
     await batch;
     expect(useModelsStore.getState().cache).toBeNull();
     expect(useModelsStore.getState().reloadPendingUntil).toBeGreaterThan(0);
+
+    seedModelsCache();
+    const staleBatch = h.batch(['shared.json'], false);
+    h.switchConnection();
+    seedModelsCache();
+    h.requests[4].resolve({ disabled: true });
+    h.requests[5].resolve({ disabled: true });
+    await staleBatch;
+    expect(useModelsStore.getState().cache).not.toBeNull();
+    expect(useModelsStore.getState().reloadPendingUntil).toBe(0);
   });
 });

@@ -77,8 +77,6 @@ export const buildMistralChatCompletionsEndpoint = (baseUrl: string): string => 
 export const buildMinimaxMessagesEndpoint = (baseUrl: string): string => {
   const trimmed = normalizeUpstreamBaseUrl(baseUrl, DEFAULT_MINIMAX_BASE_URL);
   if (!trimmed) return '';
-  if (trimmed.endsWith('/v1/messages')) return trimmed;
-  if (trimmed.endsWith('/v1')) return `${trimmed}/messages`;
   return `${trimmed}/v1/messages`;
 };
 

@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, spyOn, test } from 'bun:test';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { buildMistralChatCompletionsEndpoint } from '../src/components/providers/utils';
+import { buildMinimaxMessagesEndpoint, buildMistralChatCompletionsEndpoint } from '../src/components/providers/utils';
 import { PROVIDER_DESCRIPTORS } from '../src/features/providers/descriptors';
 import {
   useConnectivityTest,
@@ -36,6 +36,12 @@ let requestSpy: ReturnType<typeof spyOn<typeof apiCallApi, 'request'>> | undefin
 afterEach(() => requestSpy?.mockRestore());
 
 describe('MiniMax connectivity', () => {
+  test('uses the runtime Messages path even when the base ends in v1', () => {
+    expect(buildMinimaxMessagesEndpoint('https://example.invalid/v1')).toBe(
+      'https://example.invalid/v1/v1/messages'
+    );
+  });
+
   test('sends a Messages request with MiniMax client headers', async () => {
     requestSpy = spyOn(apiCallApi, 'request').mockResolvedValue({
       statusCode: 200,

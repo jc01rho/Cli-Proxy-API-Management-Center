@@ -2972,6 +2972,8 @@
       "commentPlaceholder": "이 자격 증명에 대한 선택적 메모",
       "systemContentAsString": "system 콘텐츠를 문자열로 전송",
       "systemContentAsStringHint": "이 제공자에 대해 system 메시지 텍스트 배열을 문자열로 변환합니다. 기본값은 꺼짐이며, 문자열 콘텐츠가 필요한 게이트웨이에서 활성화하세요.",
+      "streamOnly": "업스트림 요청을 스트리밍으로 강제",
+      "streamOnlyHint": "이 제공자에 대해 모든 요청을 stream:true로 업스트림에 보내고 SSE 스트림을 하나의 응답으로 다시 접습니다. 기본값은 꺼짐이며, 버퍼링된 요청을 거부하는 게이트웨이에서 활성화하세요.",
       "maxConcurrency": "동시 요청 한도",
       "maxConcurrencyHint": "이 제공자의 API 키 하나로 동시에 나갈 수 있는 요청 수의 상한입니다. 키마다 따로 세고, 스트림은 끝날 때까지 한 건으로 셉니다. 한도에 닿으면 대기시키지 않고 같은 모델 별칭을 제공하는 다른 키나 제공자로 넘기며, 갈 곳이 없으면 429로 실패합니다. 비우거나 0이면 제한이 없습니다.",
       "maxConcurrencyPlaceholder": "제한 없음",

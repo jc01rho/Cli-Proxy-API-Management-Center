@@ -373,6 +373,7 @@ export const buildOpenAIConfig = (
     disableCooling: input.disableCooling,
     ...(input.runtimePolicy ? buildRuntimePolicy(input.runtimePolicy) : {}),
     systemContentAsString: input.systemContentAsString === true,
+    streamOnly: input.streamOnly ?? existing?.streamOnly ?? false,
     headers: Object.keys(headers).length ? headers : undefined,
     models: models.length ? models : undefined,
     priority: input.priority,

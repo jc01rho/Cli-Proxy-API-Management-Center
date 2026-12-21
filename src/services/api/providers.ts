@@ -252,6 +252,9 @@ const serializeOpenAIProvider = (provider: OpenAIProviderConfig) => {
   if (provider.systemContentAsString !== undefined) {
     payload['system-content-as-string'] = provider.systemContentAsString;
   }
+  if (provider.streamOnly !== undefined) {
+    payload['stream-only'] = provider.streamOnly;
+  }
   return payload;
 };
 

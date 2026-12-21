@@ -373,6 +373,10 @@ const normalizeOpenAIProvider = (
     provider['system-content-as-string'] ?? provider.systemContentAsString
   );
   if (systemContentAsString !== undefined) result.systemContentAsString = systemContentAsString;
+  const streamOnly = normalizeBoolean(
+    provider['stream-only'] ?? provider.streamOnly
+  );
+  if (streamOnly !== undefined) result.streamOnly = streamOnly;
   const disableCooling = normalizeBoolean(provider['disable-cooling']);
   if (disableCooling !== undefined) result.disableCooling = disableCooling;
   const prefix = normalizePrefix(provider.prefix ?? provider['prefix']);

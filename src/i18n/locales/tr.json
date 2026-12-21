@@ -2972,6 +2972,8 @@
       "commentPlaceholder": "Optional note for this credential",
       "systemContentAsString": "Send system content as a string",
       "systemContentAsStringHint": "For this provider, convert system message text arrays to strings. Off by default; enable for gateways that require string content.",
+      "streamOnly": "Stream all requests upstream",
+      "streamOnlyHint": "Force this provider to send every request with stream:true upstream and fold the SSE stream back into one response. Off by default; enable for gateways that reject buffered requests.",
       "maxConcurrency": "Azami eşzamanlı istek",
       "maxConcurrencyHint": "Bu sağlayıcının her API anahtarı üzerinden aynı anda gönderilebilecek istek sayısını sınırlar; her anahtarın kendi sayacı vardır ve akış bitene kadar sayılır. Sınıra ulaşıldığında istek bekletilmez: aynı model takma adını sunan başka bir anahtara veya sağlayıcıya gider, boşta olan yoksa 429 ile başarısız olur. Sınır olmaması için boş bırakın veya 0 girin.",
       "maxConcurrencyPlaceholder": "Sınır yok",

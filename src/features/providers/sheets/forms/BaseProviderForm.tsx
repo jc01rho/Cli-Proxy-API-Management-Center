@@ -147,7 +147,9 @@ function buildInitialForm(
       disableCooling: undefined,
       runtimePolicy: readRuntimePolicy(),
       systemContentAsString: brand === 'openaiCompatibility' ? false : undefined,
+      streamOnly: brand === 'openaiCompatibility' ? false : undefined,
       priority: undefined,
+      maxConcurrency: undefined,
       weight: undefined,
       comment: '',
       models: [emptyModel()],
@@ -204,7 +206,9 @@ function buildInitialForm(
       runtimePolicy: readRuntimePolicy(cfg),
       ...pickProviderBehavior(cfg, brand),
       systemContentAsString: cfg.systemContentAsString === true,
+      streamOnly: cfg.streamOnly === true,
       priority: cfg.priority,
+      maxConcurrency: cfg.maxConcurrency,
       models: cfg.models?.length
         ? cfg.models.map((m) => ({
             sourceIndex: m.sourceIndex,
@@ -358,7 +362,7 @@ interface ProviderFieldsProps {
   probeHeaders?: ProviderEntryFormInput['headers'];
 }
 
-function validate(
+export function validate(
   form: ProviderEntryFormInput,
   initialForm: ProviderEntryFormInput,
   brand: ProviderBrand,
@@ -398,6 +402,13 @@ function validate(
   }
   if (weights.some((weight) => weight !== undefined && weight > MAX_CREDENTIAL_WEIGHT)) {
     return t('providersPage.form.validation.weightMax', { max: MAX_CREDENTIAL_WEIGHT });
+  }
+  if (
+    descriptor.supportsMaxConcurrency &&
+    form.maxConcurrency !== undefined &&
+    (!Number.isSafeInteger(form.maxConcurrency) || form.maxConcurrency < 0)
+  ) {
+    return t('providersPage.form.validation.maxConcurrencyInvalid');
   }
   return null;
 }
@@ -972,6 +983,37 @@ function ProviderFields({
           </div>
         ) : null}
 
+        {descriptor.supportsMaxConcurrency ? (
+          <div className={styles.field}>
+            <FieldLabel
+              className={styles.labelLine}
+              labelClassName={styles.label}
+              htmlFor={`${fid}-max-concurrency`}
+              label={t('providersPage.form.maxConcurrency')}
+              hint={t('providersPage.form.maxConcurrencyHint')}
+              hintId={`${fid}-max-concurrency-hint`}
+            />
+            <input
+              id={`${fid}-max-concurrency`}
+              name="maxConcurrency"
+              type="number"
+              min={0}
+              step={1}
+              className={styles.input}
+              value={form.maxConcurrency ?? ''}
+              placeholder={t('providersPage.form.maxConcurrencyPlaceholder')}
+              aria-describedby={`${fid}-max-concurrency-hint`}
+              onChange={(e) =>
+                updateField(
+                  'maxConcurrency',
+                  e.target.value === '' ? undefined : Number(e.target.value)
+                )
+              }
+              disabled={mutating}
+            />
+          </div>
+        ) : null}
+
         {scope !== 'shared' && brand !== 'openaiCompatibility' && brand !== 'commandcode' ? (
           <div className={styles.field}>
             <FieldLabel
@@ -1064,6 +1106,30 @@ function ProviderFields({
                 </span>
                 <small id={`${fid}-system-content-hint`}>
                   {t('providersPage.form.systemContentAsStringHint')}
+                </small>
+              </span>
+            </label>
+          ) : null}
+
+          {descriptor.supportsStreamOnly ? (
+            <label className={styles.checkboxRow}>
+              <input
+                type="checkbox"
+                role="switch"
+                name="streamOnly"
+                className={styles.checkboxBox}
+                checked={form.streamOnly ?? false}
+                disabled={mutating}
+                aria-labelledby={`${fid}-stream-only-label`}
+                aria-describedby={`${fid}-stream-only-hint`}
+                onChange={(e) => updateField('streamOnly', e.target.checked)}
+              />
+              <span className={styles.checkboxText}>
+                <span id={`${fid}-stream-only-label`}>
+                  {t('providersPage.form.streamOnly')}
+                </span>
+                <small id={`${fid}-stream-only-hint`}>
+                  {t('providersPage.form.streamOnlyHint')}
                 </small>
               </span>
             </label>

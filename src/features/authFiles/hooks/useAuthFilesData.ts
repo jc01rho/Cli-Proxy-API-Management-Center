@@ -9,6 +9,7 @@ import {
 } from 'react';
 import { useTranslation } from 'react-i18next';
 import { apiClient, authFilesApi } from '@/services/api';
+import { useModelsStore } from '@/stores/useModelsStore';
 import type { AuthFileRefreshResult } from '@/services/api/authFiles';
 import { notifyAuthFilesChanged } from '@/features/authFiles/authFilesEvents';
 import {
@@ -172,6 +173,7 @@ export function useAuthFilesData(options?: UseAuthFilesDataOptions): UseAuthFile
       if (deletedNames.length === 0) return;
 
       invalidateInFlightLoads();
+      useModelsStore.getState().invalidateAfterMutation();
       onFilesMutatedRef.current?.(deletedNames);
       const deletedSet = new Set(deletedNames);
       setFiles((prev) => prev.filter((file) => !deletedSet.has(file.name)));
@@ -306,6 +308,7 @@ export function useAuthFilesData(options?: UseAuthFilesDataOptions): UseAuthFile
             result.failed.length ? 'warning' : 'success'
           );
           notifyAuthFilesChanged();
+          useModelsStore.getState().invalidateAfterMutation();
           onFilesMutatedRef.current?.(result.files.length > 0 ? result.files : undefined);
           await loadFiles({ background: true });
           if (revision !== apiClient.getConnectionRevision()) return;
@@ -437,6 +440,7 @@ export function useAuthFilesData(options?: UseAuthFilesDataOptions): UseAuthFile
             await authFilesApi.resetCooldown(authIndex);
             if (connectionRevision !== apiClient.getConnectionRevision()) return;
             invalidateInFlightLoads();
+            useModelsStore.getState().invalidateAfterMutation();
             setFiles((prev) =>
               prev.map((file) =>
                 String(file.authIndex ?? '').trim() === authIndex && file.cooldownSnapshot

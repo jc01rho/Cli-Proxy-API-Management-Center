@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { pluginStoreApi } from '@/services/api';
-import { useAuthStore, useConfigStore, useNotificationStore } from '@/stores';
+import { apiClient, pluginStoreApi } from '@/services/api';
+import { useAuthStore, useConfigStore, useModelsStore, useNotificationStore } from '@/stores';
 import { getErrorMessage, isRecord } from '@/utils/helpers';
 import type { PluginStoreEntry, PluginStoreResponse } from '@/types';
 import { isOfficialPlugin, notifyPluginResourcesChanged } from '../pluginResources';
@@ -138,6 +138,7 @@ export function usePluginStore({ connected, actionBusy, onInstallSettled }: UseP
       };
       const entryKey = getStoreEntryKey(entry);
       const failedKey = isUpdate ? 'plugin_store.update_failed' : 'plugin_store.install_failed';
+      const revision = apiClient.getConnectionRevision();
       const version = requestedVersion.trim();
       setInstallingKey(entryKey);
       try {
@@ -145,7 +146,9 @@ export function usePluginStore({ connected, actionBusy, onInstallSettled }: UseP
           sourceId: entry.sourceId || undefined,
           version: version || undefined,
         });
+        if (revision !== apiClient.getConnectionRevision()) return;
         clearConfigCache();
+        useModelsStore.getState().invalidateAfterMutation();
         const sourceId = result.sourceId || entry.sourceId;
         const installedState = await waitForPluginStoreState(
           entry.id,
@@ -155,12 +158,16 @@ export function usePluginStore({ connected, actionBusy, onInstallSettled }: UseP
             plugin.configured &&
             (!version || pluginVersionMatches(plugin.installedVersion, version))
         );
+        if (revision !== apiClient.getConnectionRevision()) return;
         applyResponse(installedState.response);
         if (
           installedState.timedOut ||
           !installedState.plugin?.installed ||
           !installedState.plugin.configured
         ) {
+          if (installedState.timedOut) {
+            useModelsStore.getState().invalidateAfterMutation();
+          }
           showNotification(t('plugin_store.status_pending'), 'warning');
           return;
         }
@@ -192,15 +199,21 @@ export function usePluginStore({ connected, actionBusy, onInstallSettled }: UseP
             sourceId,
             (plugin) => plugin.registered && plugin.effectiveEnabled
           );
+          if (revision !== apiClient.getConnectionRevision()) return;
           applyResponse(registeredState.response);
           if (
             registeredState.timedOut ||
             !registeredState.plugin?.registered ||
             !registeredState.plugin.effectiveEnabled
           ) {
+            if (registeredState.timedOut) {
+              useModelsStore.getState().invalidateAfterMutation();
+            }
             showNotification(t('plugin_store.registration_pending'), 'warning');
             return;
           }
+          // Re-open the grace window after plugin registration settles, as polling can exceed 3.5s.
+          useModelsStore.getState().invalidateAfterMutation();
           notifyPluginResourcesChanged();
         }
 
@@ -209,12 +222,16 @@ export function usePluginStore({ connected, actionBusy, onInstallSettled }: UseP
           'success'
         );
       } catch (err: unknown) {
-        showNotification(`${t(failedKey)}: ${getErrorMessage(err, t(failedKey))}`, 'error');
+        if (revision === apiClient.getConnectionRevision()) {
+          showNotification(`${t(failedKey)}: ${getErrorMessage(err, t(failedKey))}`, 'error');
+        }
         throw err;
       } finally {
         setInstallingKey('');
         // The installed list is a separate endpoint; refresh it whatever the outcome.
-        onInstallSettledRef.current();
+        if (revision === apiClient.getConnectionRevision()) {
+          onInstallSettledRef.current();
+        }
       }
     },
     [apiBase, clearConfigCache, installBlocked, managementKey, showNotification, t]

@@ -1,6 +1,7 @@
 import type { Dispatch, SetStateAction } from 'react';
 import type { TFunction } from 'i18next';
 import type { AuthFileItem, NotificationType } from '@/types';
+import { useModelsStore } from '@/stores/useModelsStore';
 import { getAuthFileRefreshKey } from './manualRefresh';
 
 /** Pending status writes, scoped to the connection revision that started them. */
@@ -75,6 +76,7 @@ export async function toggleAuthFileStatus(
     const res = await deps.setStatus(name, nextDisabled, authIndexOf(item));
     if (!isCurrent()) return;
     deps.invalidateInFlightLoads();
+    useModelsStore.getState().invalidateAfterMutation();
     setDisabled(res.disabled);
     deps.showNotification(
       enabled
@@ -178,6 +180,9 @@ export async function batchSetAuthFileStatus(
     );
 
     const successCount = confirmedDisabled.size;
+    if (successCount > 0) {
+      useModelsStore.getState().invalidateAfterMutation();
+    }
     if (failed.size === 0) {
       deps.showNotification(
         deps.t('auth_files.batch_status_success', { count: successCount }),

@@ -525,6 +525,7 @@
     "fetch_all": "전체 가져오기"
   },
   "google_ultra_quota": {
+    "monthly": "월간 공유 할당량",
     "empty_title": "Google(SIWG) OAuth 인증 파일 없음",
     "empty_desc": "할당량을 확인하려면 Google(SIWG) OAuth로 로그인하세요.",
     "idle": "할당량 조회",
@@ -1455,6 +1456,22 @@
         "transientErrorCooldownSeconds": {
           "label": "일시적 오류 쿨다운 (초)",
           "hint": "업스트림 408/500/502/503/504/520–526 오류에 대한 쿨다운입니다. 0을 입력하면 기본값인 60초가 적용되며, 음수 값은 이 쿨다운을 비활성화합니다."
+        },
+        "slowResponseCooldownEnabled": {
+          "label": "느린 응답 쿨다운",
+          "hint": "응답 한 건이 기준 시간을 넘으면 해당 제공자-모델을 일정 시간 건너뜁니다. 기본값은 꺼짐입니다."
+        },
+        "slowResponseCooldownThresholdSeconds": {
+          "label": "느린 응답 기준 (초)",
+          "hint": "이 시간(초)을 넘긴 응답을 느린 응답으로 봅니다. 비워 두거나 0이면 기본값 100초가 적용됩니다."
+        },
+        "slowResponseCooldownSeconds": {
+          "label": "느린 응답 쿨다운 (초)",
+          "hint": "느린 응답 뒤 해당 제공자-모델을 건너뛰는 시간입니다. 비워 두거나 0이면 기본값 60초가 적용됩니다."
+        },
+        "slowResponseCooldownSkipSingleCandidate": {
+          "label": "단일 후보는 쿨다운하지 않음",
+          "hint": "다른 자격 증명이나 모델이 요청을 처리할 수 없을 때는 쿨다운을 걸지 않아, 유일한 제공자가 통째로 빠지지 않게 합니다."
         },
         "videoResultAuthCacheTTL": {
           "label": "비디오 결과 자격 증명 캐시 TTL",
@@ -2441,8 +2458,12 @@
     "models_catalog_refresh_hint": "모든 사용자가 공유하는 모델 카탈로그를 업데이트하여 최신 모델 정보를 가져옵니다.",
     "models_catalog_refresh_success": "모델 카탈로그가 업데이트되었습니다.",
     "models_catalog_refresh_failed": "모델 카탈로그 업데이트 실패",
-    "title": "관리 센터 정보",
+    "title": "시스템 정보",
     "about_title": "CLI Proxy API 관리 센터",
+    "models_search": "모델 또는 별칭 검색",
+    "models_no_matches": "일치하는 모델이 없습니다",
+    "other_models": "기타",
+    "copy_value": "{{value}} 복사",
     "models_title": "사용 가능한 모델",
     "models_desc": "“목록 새로고침”을 눌러 최신 사용 가능한 모델을 확인하세요. 새 모델이 보이지 않으면 “모델 카탈로그 업데이트”를 시도하세요.",
     "models_loading": "사용 가능한 모델을 불러오는 중...",
@@ -2737,6 +2758,7 @@
     },
     "providerNames": {
       "aiCodeMirror": "AIcodemirror",
+      "modelGo": "ModelGo",
       "meta": "Muse (Meta)",
       "gemini": "Gemini",
       "interactions": "Interactions API",
@@ -2940,6 +2962,7 @@
       "fingerprintProfileHint": "기본적으로 호출자의 프롬프트와 헤더를 유지하거나, Claude Code CLI 요청 지문을 사용하도록 선택합니다.",
       "validation": {
         "nameRequired": "이름은 필수입니다.",
+        "maxConcurrencyInvalid": "동시 요청 한도는 0 이상의 정수여야 합니다",
         "apiKeyRequired": "API 키를 하나 이상 입력해야 합니다.",
         "baseUrlRequired": "기본 URL은 필수입니다.",
         "weightInteger": "스케줄링 가중치는 정수여야 합니다.",
@@ -2950,6 +2973,11 @@
       "commentPlaceholder": "이 자격 증명에 대한 선택적 메모",
       "systemContentAsString": "system 콘텐츠를 문자열로 전송",
       "systemContentAsStringHint": "이 제공자에 대해 system 메시지 텍스트 배열을 문자열로 변환합니다. 기본값은 꺼짐이며, 문자열 콘텐츠가 필요한 게이트웨이에서 활성화하세요.",
+      "streamOnly": "업스트림 요청을 스트리밍으로 강제",
+      "streamOnlyHint": "이 제공자에 대해 모든 요청을 stream:true로 업스트림에 보내고 SSE 스트림을 하나의 응답으로 다시 접습니다. 기본값은 꺼짐이며, 버퍼링된 요청을 거부하는 게이트웨이에서 활성화하세요.",
+      "maxConcurrency": "동시 요청 한도",
+      "maxConcurrencyHint": "이 제공자의 API 키 하나로 동시에 나갈 수 있는 요청 수의 상한입니다. 키마다 따로 세고, 스트림은 끝날 때까지 한 건으로 셉니다. 한도에 닿으면 대기시키지 않고 같은 모델 별칭을 제공하는 다른 키나 제공자로 넘기며, 갈 곳이 없으면 429로 실패합니다. 비우거나 0이면 제한이 없습니다.",
+      "maxConcurrencyPlaceholder": "제한 없음",
       "maxOutputTokens": "최대 출력 토큰",
       "maxOutputTokensPlaceholder": "예: 1024",
       "modelEndpoints": "업스트림 엔드포인트",

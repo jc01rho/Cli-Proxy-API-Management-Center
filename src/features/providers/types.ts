@@ -31,9 +31,11 @@ export type ProviderBrand =
   | 'fennoAI'
   | 'qiniuCloud'
   | 'aiCodeMirror'
+  | 'modelGo'
   | 'kimi';
 
-export type SponsorProviderBrand = 'apikeyFun' | 'fennoAI' | 'qiniuCloud' | 'aiCodeMirror' | 'kimi';
+export type SponsorProviderBrand =
+  'apikeyFun' | 'fennoAI' | 'qiniuCloud' | 'aiCodeMirror' | 'modelGo' | 'kimi';
 
 export const PROVIDER_SORT_BY_VALUES = ['name', 'priority', 'recent-success'] as const;
 export type ProviderSortBy = (typeof PROVIDER_SORT_BY_VALUES)[number];
@@ -77,6 +79,13 @@ export type ProviderResourceSelector =
     }
   | {
       brand: 'aiCodeMirror';
+      openaiIndices: number[];
+      claudeIndices: number[];
+      codexIndices: number[];
+      geminiIndices: number[];
+    }
+  | {
+      brand: 'modelGo';
       openaiIndices: number[];
       claudeIndices: number[];
       codexIndices: number[];
@@ -234,6 +243,8 @@ export interface ProviderEntryFormInput extends ProviderBehaviorOptions, NativeK
   disableCooling?: boolean;
   runtimePolicy?: RuntimePolicyDraft;
   priority?: number;
+  /** OpenAI-compatible providers only; empty or 0 means no limit. */
+  maxConcurrency?: number;
   comment: string;
   weight?: number;
 
@@ -251,6 +262,8 @@ export interface ProviderEntryFormInput extends ProviderBehaviorOptions, NativeK
   testModel?: string;
   /** OpenAI-compatible provider request format override. */
   systemContentAsString?: boolean;
+  /** OpenAI-compatible provider streams every request upstream. */
+  streamOnly?: boolean;
   /** Max output tokens for the connectivity test probe (not persisted). */
   maxOutputTokens?: number;
   apiKeyEntries?: ApiKeyEntryInput[];

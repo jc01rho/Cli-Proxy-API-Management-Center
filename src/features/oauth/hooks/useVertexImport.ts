@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useNotificationStore } from '@/stores';
+import { useModelsStore, useNotificationStore } from '@/stores';
+import { apiClient } from '@/services/api/client';
 import { vertexApi } from '@/services/api/vertex';
 import { getErrorMessage } from '@/utils/helpers';
 import { notifyAuthFilesChanged } from '@/features/authFiles/authFilesEvents';
@@ -55,9 +56,13 @@ export function useVertexImport(options: {
       return;
     }
     const location = vertex.location.trim();
+    const revision = apiClient.getConnectionRevision();
     setVertex((prev) => ({ ...prev, loading: true, error: undefined, result: undefined }));
     try {
       const res = await vertexApi.importCredential(vertex.file, location || undefined);
+      if (revision === apiClient.getConnectionRevision()) {
+        useModelsStore.getState().invalidateAfterMutation();
+      }
       const result: VertexImportResult = {
         projectId: res.project_id,
         email: res.email,

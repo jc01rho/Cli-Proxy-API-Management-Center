@@ -171,7 +171,7 @@ const buildCommandCodeProbePayload = (model: string): string =>
       // (commandCodeWireContentBlock), never a bare string; match that shape.
       messages: [{ role: 'user', content: [{ type: 'text', text: 'Hi' }] }],
       max_tokens: 20,
-      // The upstream /alpha/generate endpoint is CLI-only and rejects
+      // The upstream /v1/generate endpoint is CLI-only and rejects
       // stream:false with 400 "Proxy use detected" (a non-streaming request
       // is itself a non-CLI fingerprint), so the probe must stream like the
       // real CLI does even though the caller only checks the HTTP status.
@@ -199,10 +199,10 @@ const buildCommandCodeHeaderObj = (
 ): Record<string, string> => {
   const headerObj: Record<string, string> = {
     'Content-Type': 'application/json',
-    // The upstream /alpha/generate endpoint rejects non-CLI fingerprints with
+    // The upstream /v1/generate endpoint rejects non-CLI fingerprints with
     // 400 "Proxy use detected"; mirror the official CLI wire identity.
     'User-Agent': 'cli',
-    'x-command-code-version': '1.53.1',
+    'x-command-code-version': '1.96.2',
     'x-cli-environment': 'production',
     'x-project-slug': 'workspace',
     'x-taste-learning': 'false',

@@ -121,7 +121,7 @@ const normalizeCommandCodeHost = (baseUrl: string): string => {
 };
 
 export const buildCommandCodeGenerateEndpoint = (baseUrl: string): string =>
-  `${normalizeCommandCodeHost(baseUrl)}/alpha/generate`;
+  `${normalizeCommandCodeHost(baseUrl)}/v1/generate`;
 
 export const buildCommandCodeModelsEndpoint = (baseUrl: string): string =>
   `${normalizeCommandCodeHost(baseUrl)}/provider/v1/models`;

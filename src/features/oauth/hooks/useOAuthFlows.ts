@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useAuthStore, useConfigStore, useNotificationStore } from '@/stores';
-import { oauthApi, pluginsApi } from '@/services/api';
+import { useAuthStore, useConfigStore, useModelsStore, useNotificationStore } from '@/stores';
+import { apiClient, oauthApi, pluginsApi } from '@/services/api';
 import { getErrorMessage, isRecord } from '@/utils/helpers';
 import { notifyAuthFilesChanged } from '@/features/authFiles/authFilesEvents';
 import { createOAuthAttempts, type OAuthAttempt } from '../oauthAttempts';
@@ -162,6 +162,7 @@ export function useOAuthFlows({ providerCards, isFocused }: UseOAuthFlowsOptions
   const completeProviderAuth = (provider: string) => {
     const resetAttempt = attempts.current.begin(provider);
     notifyAuthFilesChanged();
+    useModelsStore.getState().invalidateAfterMutation();
     recordCredentialAdded();
     updateProviderState(provider, {
       url: undefined,
@@ -185,10 +186,19 @@ export function useOAuthFlows({ providerCards, isFocused }: UseOAuthFlowsOptions
     }, SUCCESS_RESET_DELAY_MS);
   };
 
-  const startPolling = (provider: string, state: string, attempt: OAuthAttempt) => {
+  const startPolling = (
+    provider: string,
+    state: string,
+    attempt: OAuthAttempt,
+    revision: number
+  ) => {
     attempt.poll(
       () => oauthApi.getAuthStatus(state, attempt.signal),
       (res) => {
+        if (revision !== apiClient.getConnectionRevision()) {
+          attempt.invalidate();
+          return false;
+        }
         if (res.status === 'ok') {
           completeProviderAuth(provider);
           notify(provider, providerText(provider, 'oauth_status_success'), 'success');
@@ -232,6 +242,7 @@ export function useOAuthFlows({ providerCards, isFocused }: UseOAuthFlowsOptions
     // Replace the attempt before DELETE so late polls/callback submissions cannot
     // overwrite the cancellation result or a subsequent login.
     const attempt = attempts.current.begin(provider);
+    const revision = apiClient.getConnectionRevision();
     updateProviderState(provider, {
       cancelling: true,
       cancelError: undefined,
@@ -262,7 +273,7 @@ export function useOAuthFlows({ providerCards, isFocused }: UseOAuthFlowsOptions
       status: 'waiting',
       error: undefined,
     });
-    startPolling(provider, state, attempt);
+    startPolling(provider, state, attempt, revision);
   };
 
   const startAuth = async (provider: string, extra?: Record<string, string>) => {
@@ -270,6 +281,7 @@ export function useOAuthFlows({ providerCards, isFocused }: UseOAuthFlowsOptions
     // explicit cancellation before replacing that Devin session.
     if (provider === 'devin' && states[provider]?.state) return;
     const attempt = attempts.current.begin(provider);
+    const revision = apiClient.getConnectionRevision();
     const proxyPlan = planLoginProxy(loginProxy);
     const resetFields: Partial<ProviderFlowState> = {
       flow: provider === 'kiro' && extra?.provider === 'apikey' ? 'apikey' : undefined,
@@ -349,7 +361,7 @@ export function useOAuthFlows({ providerCards, isFocused }: UseOAuthFlowsOptions
         status: 'waiting',
         polling: true,
       });
-      startPolling(provider, res.state, attempt);
+      startPolling(provider, res.state, attempt, revision);
     } catch (err: unknown) {
       if (!attempt.isCurrent()) return;
       const proxyRejected = proxyPlan.kind === 'proxy' && isInvalidProxyUrlError(err);
@@ -423,7 +435,7 @@ export function useOAuthFlows({ providerCards, isFocused }: UseOAuthFlowsOptions
       const loginState = states[provider]?.state;
       if (loginState && !attempt.isPolling()) {
         updateProviderState(provider, { status: 'waiting', error: undefined, polling: true });
-        startPolling(provider, loginState, attempt);
+        startPolling(provider, loginState, attempt, apiClient.getConnectionRevision());
       }
     } catch (err: unknown) {
       if (!attempt.isCurrent()) return;

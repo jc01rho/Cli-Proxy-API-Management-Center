@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, spyOn } from 'bun:test';
 import { modelsApi } from '../src/services/api/models';
-import { useModelsStore } from '../src/stores/useModelsStore';
+import { POST_MUTATION_RELOAD_GRACE_MS, useModelsStore } from '../src/stores/useModelsStore';
 import type { ModelInfo } from '../src/utils/models';
 
 function deferred() {
@@ -14,7 +14,9 @@ function deferred() {
 }
 
 const originalFetch = modelsApi.fetchModels;
+const originalNow = Date.now;
 afterEach(() => {
+  Date.now = originalNow;
   modelsApi.fetchModels = originalFetch;
   useModelsStore.getState().clearCache();
 });
@@ -117,6 +119,116 @@ describe('models cache request isolation', () => {
     await expect(useModelsStore.getState().fetchModels('https://test.invalid')).rejects.toThrow();
     expect(useModelsStore.getState().error).toBe('active failure');
     useModelsStore.getState().clearCache();
-    expect(useModelsStore.getState()).toMatchObject({ error: null, loading: false });
+    expect(useModelsStore.getState()).toMatchObject({
+      error: null,
+      loading: false,
+      reloadPendingUntil: 0,
+    });
+  });
+
+  it('invalidates cached models on mutation and avoids caching pre-reload snapshots during the grace window', async () => {
+    let now = 10_000;
+    Date.now = () => now;
+    const fetch = spyOn(modelsApi, 'fetchModels')
+      .mockResolvedValueOnce([{ name: 'old-model' }])
+      .mockResolvedValueOnce([{ name: 'pre-reload' }])
+      .mockResolvedValueOnce([{ name: 'glm-5.3-flash' }]);
+
+    await useModelsStore.getState().fetchModels('https://proxy.invalid', 'fixture-key');
+    expect(useModelsStore.getState().isCacheValid('https://proxy.invalid', 'fixture-key')).toBe(
+      true
+    );
+
+    useModelsStore.getState().invalidateAfterMutation();
+    expect(useModelsStore.getState()).toMatchObject({
+      models: [{ name: 'old-model' }],
+      cache: null,
+      loading: false,
+      error: null,
+      reloadPendingUntil: now + POST_MUTATION_RELOAD_GRACE_MS,
+    });
+    expect(useModelsStore.getState().isCacheValid('https://proxy.invalid', 'fixture-key')).toBe(
+      false
+    );
+
+    now += 500;
+    await useModelsStore.getState().fetchModels('https://proxy.invalid', 'fixture-key');
+    expect(useModelsStore.getState().models).toEqual([{ name: 'pre-reload' }]);
+    expect(useModelsStore.getState().cache).toBeNull();
+    expect(useModelsStore.getState().reloadPendingUntil).toBe(
+      10_000 + POST_MUTATION_RELOAD_GRACE_MS
+    );
+
+    now = 10_000 + POST_MUTATION_RELOAD_GRACE_MS;
+    await useModelsStore.getState().fetchModels('https://proxy.invalid', 'fixture-key');
+    expect(useModelsStore.getState().models).toEqual([{ name: 'glm-5.3-flash' }]);
+    expect(useModelsStore.getState().reloadPendingUntil).toBe(0);
+    expect(useModelsStore.getState().isCacheValid('https://proxy.invalid', 'fixture-key')).toBe(
+      true
+    );
+
+    now += 1_000;
+    await useModelsStore.getState().fetchModels('https://proxy.invalid', 'fixture-key');
+    expect(fetch).toHaveBeenCalledTimes(3);
+  });
+
+  it('does not cache a response whose request started before the reload grace window ended', async () => {
+    let now = 20_000;
+    Date.now = () => now;
+    const inFlight = deferred();
+    spyOn(modelsApi, 'fetchModels')
+      .mockReturnValueOnce(inFlight.promise)
+      .mockResolvedValueOnce([{ name: 'fresh-after-reload' }]);
+
+    useModelsStore.getState().invalidateAfterMutation(2_000);
+    now = 21_000;
+    const pending = useModelsStore.getState().fetchModels('https://proxy.invalid');
+    now = 23_000;
+    inFlight.resolve([{ name: 'stale-before-reload' }]);
+    await pending;
+
+    expect(useModelsStore.getState().models).toEqual([{ name: 'stale-before-reload' }]);
+    expect(useModelsStore.getState().cache).toBeNull();
+
+    await useModelsStore.getState().fetchModels('https://proxy.invalid');
+    expect(useModelsStore.getState().models).toEqual([{ name: 'fresh-after-reload' }]);
+    expect(useModelsStore.getState().cache).not.toBeNull();
+  });
+
+  it('clearCache resets any active post-mutation reload grace window', () => {
+    const now = 30_000;
+    Date.now = () => now;
+    useModelsStore.getState().invalidateAfterMutation(3_000);
+    expect(useModelsStore.getState().reloadPendingUntil).toBe(33_000);
+    useModelsStore.getState().clearCache();
+    expect(useModelsStore.getState().reloadPendingUntil).toBe(0);
+  });
+
+  it('invalidateCache clears cache and isolates in-flight requests while keeping models and reload grace window', async () => {
+    const now = 40_000;
+    Date.now = () => now;
+    const inFlight = deferred();
+    spyOn(modelsApi, 'fetchModels')
+      .mockResolvedValueOnce([{ name: 'initial-model' }])
+      .mockReturnValueOnce(inFlight.promise);
+
+    await useModelsStore.getState().fetchModels('https://proxy.invalid');
+    useModelsStore.getState().invalidateAfterMutation(3_000);
+    const pending = useModelsStore.getState().fetchModels('https://proxy.invalid');
+    useModelsStore.getState().invalidateCache();
+
+    expect(useModelsStore.getState()).toMatchObject({
+      models: [{ name: 'initial-model' }],
+      cache: null,
+      loading: false,
+      error: null,
+      reloadPendingUntil: 43_000,
+    });
+
+    inFlight.resolve([{ name: 'stale-response' }]);
+    await pending;
+    expect(useModelsStore.getState().models).toEqual([{ name: 'initial-model' }]);
+    expect(useModelsStore.getState().cache).toBeNull();
+    expect(useModelsStore.getState().reloadPendingUntil).toBe(43_000);
   });
 });

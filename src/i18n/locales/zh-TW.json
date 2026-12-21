@@ -719,6 +719,7 @@
     "remaining": "剩餘 {{percent}}%"
   },
   "google_ultra_quota": {
+    "monthly": "每月共用額度",
     "empty_title": "暫無 Google(SIWG) OAuth 驗證",
     "empty_desc": "使用 Google(SIWG) OAuth 登入後即可查看配額。",
     "idle": "查詢配額",
@@ -1510,6 +1511,22 @@
         "transientErrorCooldownSeconds": {
           "label": "暫時性錯誤冷卻時間（秒）",
           "hint": "適用於上游 408/500/502/503/504/520–526 錯誤。0 使用預設的 60 秒冷卻時間，負數停用此類冷卻。"
+        },
+        "slowResponseCooldownEnabled": {
+          "label": "慢速回應冷卻",
+          "hint": "單次回應超過門檻時，暫時略過該供應商-模型。預設關閉。"
+        },
+        "slowResponseCooldownThresholdSeconds": {
+          "label": "慢速回應門檻（秒）",
+          "hint": "超過此秒數的回應視為慢速回應。留空或 0 則使用預設的 100 秒。"
+        },
+        "slowResponseCooldownSeconds": {
+          "label": "慢速回應冷卻時間（秒）",
+          "hint": "慢速回應後略過該供應商-模型的時間。留空或 0 則使用預設的 60 秒。"
+        },
+        "slowResponseCooldownSkipSingleCandidate": {
+          "label": "不冷卻唯一候選項",
+          "hint": "當沒有其他憑證或模型可處理該請求時略過冷卻，避免唯一供應商被整體移除。"
         },
         "videoResultAuthCacheTTL": {
           "label": "影片結果憑證快取有效期",
@@ -2499,6 +2516,10 @@
     "models_catalog_refresh_failed": "模型目錄更新失敗",
     "title": "系統資訊",
     "about_title": "CLI Proxy API Management Center",
+    "models_search": "搜尋模型或別名",
+    "models_no_matches": "沒有符合的模型",
+    "other_models": "其他",
+    "copy_value": "複製 {{value}}",
     "models_title": "可用模型清單",
     "models_desc": "缺新模型時，先更新模型目錄，再重新整理清單。",
     "models_loading": "正在載入可用模型…",
@@ -2792,6 +2813,7 @@
     },
     "providerNames": {
       "aiCodeMirror": "AIcodemirror",
+      "modelGo": "ModelGo",
       "meta": "Muse (Meta)",
       "gemini": "Gemini",
       "interactions": "Interactions API",
@@ -2948,6 +2970,11 @@
       "websockets": "啟用 WebSockets",
       "systemContentAsString": "將 system 內容以字串傳送",
       "systemContentAsStringHint": "將此提供商的 system 訊息文字陣列轉換為字串。預設關閉；僅在閘道要求字串內容時啟用。",
+      "streamOnly": "Stream all requests upstream",
+      "streamOnlyHint": "Force this provider to send every request with stream:true upstream and fold the SSE stream back into one response. Off by default; enable for gateways that reject buffered requests.",
+      "maxConcurrency": "最大並行請求數",
+      "maxConcurrencyHint": "限制透過此提供商的每個 API 金鑰同時送出的請求數；每個金鑰各自計數，串流請求在結束前一直佔用名額。達到上限時請求不會排隊：會轉到提供相同模型別名的其他金鑰或提供商，若都沒有空位則回傳 429。留空或填 0 表示不限制。",
+      "maxConcurrencyPlaceholder": "不限制",
       "testModel": "測試模型",
       "testModelHint": "僅用於連通性測試,不會被儲存",
       "maxOutputTokens": "最大輸出令牌數",
@@ -3008,6 +3035,7 @@
       "fingerprintProfileHint": "預設保留呼叫端傳入的提示詞與請求標頭；也可選擇使用 Claude Code CLI 請求指紋。",
       "validation": {
         "nameRequired": "名稱必填",
+        "maxConcurrencyInvalid": "最大並行請求數必須是 0 或更大的整數",
         "apiKeyRequired": "至少填寫一個 API 金鑰",
         "baseUrlRequired": "服務位址必填",
         "weightInteger": "調度權重必須是整數",

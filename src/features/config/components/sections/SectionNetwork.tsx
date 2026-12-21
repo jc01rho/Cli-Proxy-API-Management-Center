@@ -257,6 +257,52 @@ export function SectionNetwork({
           disabled={disabled}
           error={getValidationMessage(t, validationErrors?.transientErrorCooldownSeconds)}
         />
+        <ToggleSetting
+          fieldId="slowResponseCooldownEnabled"
+          label={t('config_management.visual.additions.slowResponseCooldownEnabled.label')}
+          description={t('config_management.visual.additions.slowResponseCooldownEnabled.hint')}
+          checked={values.slowResponseCooldownEnabled}
+          disabled={disabled}
+          onChange={(slowResponseCooldownEnabled) => onChange({ slowResponseCooldownEnabled })}
+        />
+        <TextSetting
+          fieldId="slowResponseCooldownThresholdSeconds"
+          size="sm"
+          label={t('config_management.visual.additions.slowResponseCooldownThresholdSeconds.label')}
+          description={t(
+            'config_management.visual.additions.slowResponseCooldownThresholdSeconds.hint'
+          )}
+          type="number"
+          value={values.slowResponseCooldownThresholdSeconds}
+          onChange={(slowResponseCooldownThresholdSeconds) =>
+            onChange({ slowResponseCooldownThresholdSeconds })
+          }
+          disabled={disabled}
+          error={getValidationMessage(t, validationErrors?.slowResponseCooldownThresholdSeconds)}
+        />
+        <TextSetting
+          fieldId="slowResponseCooldownSeconds"
+          size="sm"
+          label={t('config_management.visual.additions.slowResponseCooldownSeconds.label')}
+          description={t('config_management.visual.additions.slowResponseCooldownSeconds.hint')}
+          type="number"
+          value={values.slowResponseCooldownSeconds}
+          onChange={(slowResponseCooldownSeconds) => onChange({ slowResponseCooldownSeconds })}
+          disabled={disabled}
+          error={getValidationMessage(t, validationErrors?.slowResponseCooldownSeconds)}
+        />
+        <ToggleSetting
+          fieldId="slowResponseCooldownSkipSingleCandidate"
+          label={t('config_management.visual.additions.slowResponseCooldownSkipSingleCandidate.label')}
+          description={t(
+            'config_management.visual.additions.slowResponseCooldownSkipSingleCandidate.hint'
+          )}
+          checked={values.slowResponseCooldownSkipSingleCandidate}
+          disabled={disabled}
+          onChange={(slowResponseCooldownSkipSingleCandidate) =>
+            onChange({ slowResponseCooldownSkipSingleCandidate })
+          }
+        />
         <TextSetting
           fieldId="videoResultAuthCacheTTL"
           size="sm"

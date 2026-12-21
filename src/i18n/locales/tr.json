@@ -525,6 +525,7 @@
     "fetch_all": "Tümünü Getir"
   },
   "google_ultra_quota": {
+    "monthly": "Paylaşılan aylık kota",
     "empty_title": "Google(SIWG) OAuth Dosyası Yok",
     "empty_desc": "Kotayı Görmek için Google(SIWG) OAuth ile Giriş Yap.",
     "idle": "Kotayı Sorgula",
@@ -1455,6 +1456,22 @@
         "transientErrorCooldownSeconds": {
           "label": "Geçici Hata Soğuması (Saniye)",
           "hint": "Yukarı Akış 408/500/502/503/504/520–526 Hataları için Soğuma. 0 Varsayılan 60 Saniyeyi Kullanır. Negatif Değer Bu Soğumayı Kapatır."
+        },
+        "slowResponseCooldownEnabled": {
+          "label": "Yavaş Yanıt Soğuması",
+          "hint": "Tek Bir Yanıt Eşiği Aşarsa Sağlayıcı-Modeli Bir Süre Atla. Varsayılan Kapalı."
+        },
+        "slowResponseCooldownThresholdSeconds": {
+          "label": "Yavaş Yanıt Eşiği (Saniye)",
+          "hint": "Bu Saniye Sayısından Uzun Yanıtlar Yavaş Sayılır. Boş veya 0 Varsayılan 100 Saniyeyi Kullanır."
+        },
+        "slowResponseCooldownSeconds": {
+          "label": "Yavaş Yanıt Soğuması (Saniye)",
+          "hint": "Yavaş Yanıttan Sonra Sağlayıcı-Modelin Atlanacağı Süre. Boş veya 0 Varsayılan 60 Saniyeyi Kullanır."
+        },
+        "slowResponseCooldownSkipSingleCandidate": {
+          "label": "Tek Adayı Soğutma",
+          "hint": "İsteği Başka Anahtar veya Model Karşılayamıyorsa Soğumayı Atla, Böylece Tek Sağlayıcı Devre Dışı Kalmaz."
         },
         "videoResultAuthCacheTTL": {
           "label": "Video Sonucu Kimlik Bilgisi Önbellek TTL",
@@ -2441,8 +2458,12 @@
     "models_catalog_refresh_hint": "En son model bilgilerini almak için tüm kullanıcıların paylaştığı model kataloğunu güncelleyin.",
     "models_catalog_refresh_success": "Model kataloğu güncellendi.",
     "models_catalog_refresh_failed": "Model kataloğu güncellenemedi",
-    "title": "Yönetim Merkezi Bilgisi",
+    "title": "Sistem Bilgileri",
     "about_title": "CLIProxyAPI Yönetim Merkezi",
+    "models_search": "Model veya takma ad ara",
+    "models_no_matches": "Eşleşen model yok",
+    "other_models": "Diğer",
+    "copy_value": "{{value}} değerini kopyala",
     "models_title": "Kullanılabilir Modeller",
     "models_desc": "“Listeyi yenile”ye tıklayarak güncel kullanılabilir modelleri görüntüleyin. Yeni bir model görünmüyorsa “Model kataloğunu güncelle”yi deneyin.",
     "models_loading": "Kullanılabilir Modeller Yükleniyor...",
@@ -2737,6 +2758,7 @@
     },
     "providerNames": {
       "aiCodeMirror": "AIcodemirror",
+      "modelGo": "ModelGo",
       "meta": "Muse (Meta)",
       "gemini": "Gemini",
       "interactions": "Interactions API",
@@ -2940,6 +2962,7 @@
       "fingerprintProfileHint": "Varsayılan Olarak Çağıranın İstemini ve Üst Bilgilerini Koru veya Claude Code CLI İstek Parmak İzine Geç.",
       "validation": {
         "nameRequired": "Ad Zorunlu",
+        "maxConcurrencyInvalid": "Azami eşzamanlı istek, 0 veya daha büyük bir tam sayı olmalıdır",
         "apiKeyRequired": "En Az Bir API Anahtarı Zorunlu",
         "baseUrlRequired": "Temel URL Zorunlu",
         "weightInteger": "Zamanlama Ağırlığı Tam Sayı Olmalıdır",
@@ -2950,6 +2973,11 @@
       "commentPlaceholder": "Optional note for this credential",
       "systemContentAsString": "Send system content as a string",
       "systemContentAsStringHint": "For this provider, convert system message text arrays to strings. Off by default; enable for gateways that require string content.",
+      "streamOnly": "Stream all requests upstream",
+      "streamOnlyHint": "Force this provider to send every request with stream:true upstream and fold the SSE stream back into one response. Off by default; enable for gateways that reject buffered requests.",
+      "maxConcurrency": "Azami eşzamanlı istek",
+      "maxConcurrencyHint": "Bu sağlayıcının her API anahtarı üzerinden aynı anda gönderilebilecek istek sayısını sınırlar; her anahtarın kendi sayacı vardır ve akış bitene kadar sayılır. Sınıra ulaşıldığında istek bekletilmez: aynı model takma adını sunan başka bir anahtara veya sağlayıcıya gider, boşta olan yoksa 429 ile başarısız olur. Sınır olmaması için boş bırakın veya 0 girin.",
+      "maxConcurrencyPlaceholder": "Sınır yok",
       "maxOutputTokens": "Max output tokens",
       "maxOutputTokensPlaceholder": "e.g. 1024",
       "modelEndpoints": "Upstream endpoints",

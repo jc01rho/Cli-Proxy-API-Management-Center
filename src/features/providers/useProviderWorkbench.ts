@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { guardConfigConnection } from '@/services/api/configValue';
 import { providersApi } from '@/services/api';
 import { getErrorMessage } from '@/utils/helpers';
-import { useAuthStore, useConfigStore } from '@/stores';
+import { useAuthStore, useConfigStore, useModelsStore } from '@/stores';
 import {
   stripDisableAllModelsRule,
   withDisableAllModelsRule,
@@ -32,6 +32,7 @@ import {
   openaiToResource,
   qiniuCloudToResource,
   aiCodeMirrorToResource,
+  modelGoToResource,
   kimiToResource,
   vertexToResource,
   xaiToResource,
@@ -374,9 +375,11 @@ export const buildOpenAIConfig = (
     disableCooling: input.disableCooling,
     ...(input.runtimePolicy ? buildRuntimePolicy(input.runtimePolicy) : {}),
     systemContentAsString: input.systemContentAsString === true,
+    streamOnly: input.streamOnly ?? existing?.streamOnly ?? false,
     headers: Object.keys(headers).length ? headers : undefined,
     models: models.length ? models : undefined,
     priority: input.priority,
+    maxConcurrency: input.maxConcurrency && input.maxConcurrency > 0 ? input.maxConcurrency : undefined,
   };
 };
 
@@ -620,6 +623,11 @@ export const buildProviderGroups = (config: Config): ProviderGroup[] => {
         resources = sponsorResource ? [sponsorResource] : [];
         break;
       }
+      case 'modelGo': {
+        const sponsorResource = modelGoToResource(bundles.get(brand)!.bundle);
+        resources = sponsorResource ? [sponsorResource] : [];
+        break;
+      }
       case 'kimi': {
         const sponsorResource = kimiToResource(bundles.get(brand)!.bundle);
         resources = sponsorResource ? [sponsorResource] : [];
@@ -718,6 +726,11 @@ export function useProviderWorkbench(): UseProviderWorkbenchResult {
   }, [config, fetchedAt]);
 
   /* ------------------- mutations ------------------- */
+
+  const recoverAfterSponsorMutation = useCallback(async () => {
+    useModelsStore.getState().invalidateAfterMutation();
+    await refetch();
+  }, [refetch]);
 
   const persistSponsorConfig = useCallback(
     async (brand: SponsorProviderBrand, input: ProviderEntryFormInput) => {
@@ -843,9 +856,9 @@ export function useProviderWorkbench(): UseProviderWorkbenchResult {
           assertConnection();
           await providersApi.deleteOpenAIProvider(currentOpenAI.index, currentOpenAI.config.source);
         }
-      }, refetch);
+      }, recoverAfterSponsorMutation);
     },
-    [config, refetch, t]
+    [config, recoverAfterSponsorMutation, t]
   );
 
   const createProvider = useCallback(
@@ -867,16 +880,11 @@ export function useProviderWorkbench(): UseProviderWorkbenchResult {
           );
         } else if (brand === 'openaiCompatibility') {
           await providersApi.createOpenAIProvider(buildOpenAIConfig(input));
-        } else if (
-          brand === 'apikeyFun' ||
-          brand === 'fennoAI' ||
-          brand === 'aiCodeMirror' ||
-          brand === 'qiniuCloud' ||
-          brand === 'kimi'
-        ) {
+        } else if (isMultiProtocolSponsorBrand(brand)) {
           await persistSponsorConfig(brand, input);
         }
         assertConnection();
+        useModelsStore.getState().invalidateAfterMutation();
         await refetch();
         assertConnection();
       } finally {
@@ -920,16 +928,11 @@ export function useProviderWorkbench(): UseProviderWorkbenchResult {
             selector.index,
             buildOpenAIConfig(input, resource.raw as OpenAIProviderConfig)
           );
-        } else if (
-          brand === 'aiCodeMirror' ||
-          brand === 'apikeyFun' ||
-          brand === 'fennoAI' ||
-          brand === 'qiniuCloud' ||
-          brand === 'kimi'
-        ) {
+        } else if (isMultiProtocolSponsorBrand(brand)) {
           await persistSponsorConfig(brand, input);
         }
         assertConnection();
+        useModelsStore.getState().invalidateAfterMutation();
         await refetch();
         assertConnection();
       } finally {
@@ -969,13 +972,7 @@ export function useProviderWorkbench(): UseProviderWorkbenchResult {
             (item, index) => (item.sourceIndex ?? index) !== sel.index
           );
           updateConfigValue('openai-compatibility', next);
-        } else if (
-          sel.brand === 'apikeyFun' ||
-          sel.brand === 'fennoAI' ||
-          sel.brand === 'qiniuCloud' ||
-          sel.brand === 'aiCodeMirror' ||
-          sel.brand === 'kimi'
-        ) {
+        } else if (isMultiProtocolSponsorBrand(sel.brand)) {
           await runSponsorMutationWithRecovery(async (assertConnection) => {
             const raw = resource.raw as SponsorProviderRaw;
             for (const item of raw.gemini) {
@@ -1012,16 +1009,17 @@ export function useProviderWorkbench(): UseProviderWorkbenchResult {
                 raw.openai.find((item) => item.index === index)?.config.source
               );
             }
-          }, refetch);
+          }, recoverAfterSponsorMutation);
         }
         assertConnection();
+        useModelsStore.getState().invalidateAfterMutation();
         await refetch();
         assertConnection();
       } finally {
         setMutating(false);
       }
     },
-    [clearCache, config, refetch, updateConfigValue]
+    [clearCache, config, recoverAfterSponsorMutation, refetch, updateConfigValue]
   );
 
   const toggleDisabled = useCallback(
@@ -1054,26 +1052,21 @@ export function useProviderWorkbench(): UseProviderWorkbenchResult {
             disabled,
             (resource.raw as OpenAIProviderConfig).source
           );
-        } else if (
-          brand === 'aiCodeMirror' ||
-          brand === 'apikeyFun' ||
-          brand === 'fennoAI' ||
-          brand === 'qiniuCloud' ||
-          brand === 'kimi'
-        ) {
+        } else if (isMultiProtocolSponsorBrand(brand)) {
           await runSponsorMutationWithRecovery(
             (check) => toggleSponsorConfig(resource.raw as SponsorProviderRaw, disabled, check),
-            refetch
+            recoverAfterSponsorMutation
           );
         }
         assertConnection();
+        useModelsStore.getState().invalidateAfterMutation();
         await refetch();
         assertConnection();
       } finally {
         setMutating(false);
       }
     },
-    [refetch]
+    [recoverAfterSponsorMutation, refetch]
   );
 
   const mutateConnection = useCallback(
@@ -1083,6 +1076,7 @@ export function useProviderWorkbench(): UseProviderWorkbenchResult {
       try {
         await write();
         assertConnection();
+        useModelsStore.getState().invalidateAfterMutation();
         await refetch();
         assertConnection();
       } finally {

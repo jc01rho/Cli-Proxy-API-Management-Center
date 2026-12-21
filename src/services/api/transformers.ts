@@ -373,6 +373,10 @@ const normalizeOpenAIProvider = (
     provider['system-content-as-string'] ?? provider.systemContentAsString
   );
   if (systemContentAsString !== undefined) result.systemContentAsString = systemContentAsString;
+  const streamOnly = normalizeBoolean(
+    provider['stream-only'] ?? provider.streamOnly
+  );
+  if (streamOnly !== undefined) result.streamOnly = streamOnly;
   const disableCooling = normalizeBoolean(provider['disable-cooling']);
   if (disableCooling !== undefined) result.disableCooling = disableCooling;
   const prefix = normalizePrefix(provider.prefix ?? provider['prefix']);
@@ -380,6 +384,9 @@ const normalizeOpenAIProvider = (
   if (headers) result.headers = headers;
   if (models.length) result.models = models;
   if (priority !== undefined) result.priority = Number(priority);
+  const maxConcurrency = provider['max-concurrency'] ?? provider.maxConcurrency;
+  if (typeof maxConcurrency === 'number' && Number.isSafeInteger(maxConcurrency) && maxConcurrency > 0)
+    result.maxConcurrency = maxConcurrency;
   if (billingClass === 'metered' || billingClass === 'per-request' || billingClass === 'per_request') {
     result.billingClass = billingClass === 'per_request' ? 'per-request' : billingClass;
   }

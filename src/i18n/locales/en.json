@@ -542,6 +542,7 @@
     "fetch_all": "Fetch All"
   },
   "google_ultra_quota": {
+    "monthly": "Shared monthly quota",
     "empty_title": "No Google(SIWG) OAuth Files",
     "empty_desc": "Log in with Google(SIWG) OAuth to view quota.",
     "idle": "Check quota",
@@ -1503,6 +1504,22 @@
         "transientErrorCooldownSeconds": {
           "label": "Transient error cooldown (seconds)",
           "hint": "Cooldown for upstream 408/500/502/503/504/520–526 errors. 0 uses the default 60 seconds; a negative value disables this cooldown."
+        },
+        "slowResponseCooldownEnabled": {
+          "label": "Slow response cooldown",
+          "hint": "Cool a provider-model for a while when a single response takes longer than the threshold. Disabled by default."
+        },
+        "slowResponseCooldownThresholdSeconds": {
+          "label": "Slow response threshold (seconds)",
+          "hint": "Responses slower than this many seconds count as slow. Blank or 0 uses the default 100 seconds."
+        },
+        "slowResponseCooldownSeconds": {
+          "label": "Slow response cooldown (seconds)",
+          "hint": "How long the provider-model is skipped after a slow response. Blank or 0 uses the default 60 seconds."
+        },
+        "slowResponseCooldownSkipSingleCandidate": {
+          "label": "Never cool the only candidate",
+          "hint": "Skip the cooldown when no other credential or model can serve the request, so a lone provider is not taken offline."
         },
         "videoResultAuthCacheTTL": {
           "label": "Video result credential cache TTL",
@@ -2490,8 +2507,12 @@
     "models_catalog_refresh_hint": "Update the shared model catalog to get the latest model information.",
     "models_catalog_refresh_success": "Model catalog updated.",
     "models_catalog_refresh_failed": "Model catalog update failed",
-    "title": "Management Center Info",
+    "title": "System Information",
     "about_title": "CLI Proxy API Management Center",
+    "models_search": "Search models or aliases",
+    "models_no_matches": "No matching models",
+    "other_models": "Other",
+    "copy_value": "Copy {{value}}",
     "models_title": "Available Models",
     "models_desc": "Click “Refresh list” to see the latest available models. If a new model is missing, try “Update model catalog”.",
     "models_loading": "Loading available models...",
@@ -2785,6 +2806,7 @@
     },
     "providerNames": {
       "aiCodeMirror": "AIcodemirror",
+      "modelGo": "ModelGo",
       "meta": "Muse (Meta)",
       "gemini": "Gemini",
       "interactions": "Interactions API",
@@ -2941,6 +2963,11 @@
       "websockets": "Enable WebSockets",
       "systemContentAsString": "Send system content as a string",
       "systemContentAsStringHint": "For this provider, convert system message text arrays to strings. Off by default; enable for gateways that require string content.",
+      "streamOnly": "Stream all requests upstream",
+      "streamOnlyHint": "Force this provider to send every request with stream:true upstream and fold the SSE stream back into one response. Off by default; enable for gateways that reject buffered requests.",
+      "maxConcurrency": "Max concurrent requests",
+      "maxConcurrencyHint": "Caps how many requests may be in flight at once through each API key of this provider; every key has its own count, and a stream counts until it ends. At the cap a request is not queued: it goes to another key or provider serving the same model alias, or fails with 429 when none is free. Leave blank or 0 for no limit.",
+      "maxConcurrencyPlaceholder": "No limit",
       "testModel": "Test model",
       "testModelHint": "Used for connectivity testing only; not saved",
       "maxOutputTokens": "Max output tokens",
@@ -3001,6 +3028,7 @@
       "fingerprintProfileHint": "Keep the caller's prompt and headers by default, or opt in to the Claude Code CLI request fingerprint.",
       "validation": {
         "nameRequired": "Name is required",
+        "maxConcurrencyInvalid": "Max concurrent requests must be a whole number of 0 or more",
         "apiKeyRequired": "At least one API key is required",
         "baseUrlRequired": "Base URL is required",
         "weightInteger": "Scheduling weight must be an integer",

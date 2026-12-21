@@ -721,6 +721,7 @@
     "remaining": "Осталось {{percent}}%"
   },
   "google_ultra_quota": {
+    "monthly": "Общая месячная квота",
     "empty_title": "Файлы авторизации Google(SIWG) OAuth отсутствуют",
     "empty_desc": "Войдите через Google(SIWG) OAuth, чтобы увидеть квоту.",
     "idle": "Проверить квоту",
@@ -1517,6 +1518,22 @@
         "transientErrorCooldownSeconds": {
           "label": "Охлаждение при временных ошибках (секунды)",
           "hint": "Для ошибок вышестоящего сервера 408/500/502/503/504/520–526. 0 означает стандартные 60 секунд; отрицательное значение отключает такое охлаждение."
+        },
+        "slowResponseCooldownEnabled": {
+          "label": "Охлаждение медленных ответов",
+          "hint": "Пропускать провайдера-модель на время, если один ответ дольше порога. По умолчанию выключено."
+        },
+        "slowResponseCooldownThresholdSeconds": {
+          "label": "Порог медленного ответа (секунды)",
+          "hint": "Ответы дольше этого числа секунд считаются медленными. Пусто или 0 - стандартные 100 секунд."
+        },
+        "slowResponseCooldownSeconds": {
+          "label": "Охлаждение медленного ответа (секунды)",
+          "hint": "Сколько времени пропускать провайдера-модель после медленного ответа. Пусто или 0 - стандартные 60 секунд."
+        },
+        "slowResponseCooldownSkipSingleCandidate": {
+          "label": "Не охлаждать единственного кандидата",
+          "hint": "Пропускать охлаждение, если запрос не может обслужить ни другой ключ, ни другая модель, чтобы единственный провайдер не отключался."
         },
         "videoResultAuthCacheTTL": {
           "label": "Срок кеширования привязки видео к учётным данным",
@@ -2513,8 +2530,12 @@
     "models_catalog_refresh_hint": "Обновить общий для всех пользователей каталог моделей, чтобы получить актуальную информацию.",
     "models_catalog_refresh_success": "Каталог моделей обновлён.",
     "models_catalog_refresh_failed": "Не удалось обновить каталог моделей",
-    "title": "Информация о центре управления",
+    "title": "О системе",
     "about_title": "CLI Proxy API Management Center",
+    "models_search": "Поиск по модели или псевдониму",
+    "models_no_matches": "Подходящих моделей нет",
+    "other_models": "Другие",
+    "copy_value": "Скопировать {{value}}",
     "models_title": "Доступные модели",
     "models_desc": "Нажмите «Обновить список», чтобы увидеть актуальные доступные модели. Если новой модели нет в списке, попробуйте «Обновить каталог моделей».",
     "models_loading": "Загрузка доступных моделей...",
@@ -2812,6 +2833,7 @@
     },
     "providerNames": {
       "aiCodeMirror": "AIcodemirror",
+      "modelGo": "ModelGo",
       "meta": "Muse (Meta)",
       "gemini": "Gemini",
       "interactions": "Interactions API",
@@ -2968,6 +2990,11 @@
       "websockets": "Включить WebSockets",
       "systemContentAsString": "Отправлять содержимое system как строку",
       "systemContentAsStringHint": "Преобразует массивы текста сообщений system в строки для этого провайдера. По умолчанию выключено; включайте для шлюзов, требующих строковое содержимое.",
+      "streamOnly": "Stream all requests upstream",
+      "streamOnlyHint": "Force this provider to send every request with stream:true upstream and fold the SSE stream back into one response. Off by default; enable for gateways that reject buffered requests.",
+      "maxConcurrency": "Макс. одновременных запросов",
+      "maxConcurrencyHint": "Ограничивает число запросов, одновременно выполняемых через каждый API-ключ этого провайдера; у каждого ключа свой счётчик, а потоковый запрос учитывается до своего завершения. При достижении предела запрос не ставится в очередь: он уходит на другой ключ или провайдер с тем же псевдонимом модели либо завершается ошибкой 429, если свободных нет. Оставьте пустым или 0, чтобы не ограничивать.",
+      "maxConcurrencyPlaceholder": "Без ограничения",
       "testModel": "Тестовая модель",
       "testModelHint": "Используется только для проверки соединения; не сохраняется",
       "maxOutputTokens": "Макс. выходных токенов",
@@ -3028,6 +3055,7 @@
       "fingerprintProfileHint": "По умолчанию сохраняются prompt и заголовки клиента; можно включить отпечаток запросов Claude Code CLI.",
       "validation": {
         "nameRequired": "Название обязательно",
+        "maxConcurrencyInvalid": "Максимум одновременных запросов должен быть целым числом не меньше 0",
         "apiKeyRequired": "Нужен хотя бы один API-ключ",
         "baseUrlRequired": "Base URL обязателен",
         "weightInteger": "Вес планирования должен быть целым числом",

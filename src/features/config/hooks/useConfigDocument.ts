@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { parse as parseYaml } from 'yaml';
-import { useConfigStore, useNotificationStore } from '@/stores';
+import { useConfigStore, useModelsStore, useNotificationStore } from '@/stores';
 import { configFileApi } from '@/services/api/configFile';
 import {
   parseConfigDocument,
@@ -287,6 +287,7 @@ export function useConfigDocument({
       }
       if (!operation.isCurrent()) return;
       useConfigStore.getState().clearCache();
+      useModelsStore.getState().invalidateAfterMutation();
       const latestContent = await configFileApi.fetchConfigYaml();
       if (!operation.isCurrent()) return;
       setSourceDirty(false);
@@ -333,6 +334,7 @@ export function useConfigDocument({
         setDiffModalOpen(false);
         setRecoveryRequired(true);
         useConfigStore.getState().clearCache();
+        useModelsStore.getState().invalidateAfterMutation();
         showNotification(`${t('config_management.precise_save_incomplete')}: ${message}`, 'error');
         try {
           const latestYaml = await configFileApi.fetchConfigYaml();

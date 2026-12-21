@@ -260,6 +260,8 @@ export interface ProviderEntryFormInput extends ProviderBehaviorOptions, NativeK
   testModel?: string;
   /** OpenAI-compatible provider request format override. */
   systemContentAsString?: boolean;
+  /** OpenAI-compatible provider streams every request upstream. */
+  streamOnly?: boolean;
   /** Max output tokens for the connectivity test probe (not persisted). */
   maxOutputTokens?: number;
   apiKeyEntries?: ApiKeyEntryInput[];

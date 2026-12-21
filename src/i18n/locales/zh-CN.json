@@ -2969,6 +2969,8 @@
       "websockets": "启用 WebSockets",
       "systemContentAsString": "将 system 内容作为字符串发送",
       "systemContentAsStringHint": "将此提供商的 system 消息文本数组转换为字符串。默认关闭；仅在网关要求字符串内容时启用。",
+      "streamOnly": "Stream all requests upstream",
+      "streamOnlyHint": "Force this provider to send every request with stream:true upstream and fold the SSE stream back into one response. Off by default; enable for gateways that reject buffered requests.",
       "maxConcurrency": "最大并发请求数",
       "maxConcurrencyHint": "限制通过此提供商的每个 API 密钥同时发出的请求数；每个密钥单独计数，流式请求在结束前一直占用名额。达到上限时请求不会排队：会转到提供相同模型别名的其他密钥或提供商，若都没有空位则返回 429。留空或填 0 表示不限制。",
       "maxConcurrencyPlaceholder": "不限制",

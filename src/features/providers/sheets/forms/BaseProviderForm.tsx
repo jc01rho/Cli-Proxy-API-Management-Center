@@ -145,6 +145,7 @@ function buildInitialForm(
       disableCooling: undefined,
       runtimePolicy: readRuntimePolicy(),
       systemContentAsString: brand === 'openaiCompatibility' ? false : undefined,
+      streamOnly: brand === 'openaiCompatibility' ? false : undefined,
       priority: undefined,
       maxConcurrency: undefined,
       weight: undefined,
@@ -203,6 +204,7 @@ function buildInitialForm(
       runtimePolicy: readRuntimePolicy(cfg),
       ...pickProviderBehavior(cfg, brand),
       systemContentAsString: cfg.systemContentAsString === true,
+      streamOnly: cfg.streamOnly === true,
       priority: cfg.priority,
       maxConcurrency: cfg.maxConcurrency,
       models: cfg.models?.length
@@ -1100,6 +1102,30 @@ function ProviderFields({
                 </span>
                 <small id={`${fid}-system-content-hint`}>
                   {t('providersPage.form.systemContentAsStringHint')}
+                </small>
+              </span>
+            </label>
+          ) : null}
+
+          {descriptor.supportsStreamOnly ? (
+            <label className={styles.checkboxRow}>
+              <input
+                type="checkbox"
+                role="switch"
+                name="streamOnly"
+                className={styles.checkboxBox}
+                checked={form.streamOnly ?? false}
+                disabled={mutating}
+                aria-labelledby={`${fid}-stream-only-label`}
+                aria-describedby={`${fid}-stream-only-hint`}
+                onChange={(e) => updateField('streamOnly', e.target.checked)}
+              />
+              <span className={styles.checkboxText}>
+                <span id={`${fid}-stream-only-label`}>
+                  {t('providersPage.form.streamOnly')}
+                </span>
+                <small id={`${fid}-stream-only-hint`}>
+                  {t('providersPage.form.streamOnlyHint')}
                 </small>
               </span>
             </label>

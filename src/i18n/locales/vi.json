@@ -2799,6 +2799,8 @@
       "websockets": "Bật WebSocket",
       "systemContentAsString": "Gửi nội dung system dưới dạng chuỗi",
       "systemContentAsStringHint": "Với nhà cung cấp này, chuyển mảng văn bản của system message thành chuỗi. Mặc định tắt; hãy bật cho các gateway yêu cầu nội dung dạng chuỗi.",
+      "streamOnly": "Stream all requests upstream",
+      "streamOnlyHint": "Force this provider to send every request with stream:true upstream and fold the SSE stream back into one response. Off by default; enable for gateways that reject buffered requests.",
       "maxConcurrency": "Số yêu cầu đồng thời tối đa",
       "maxConcurrencyHint": "Giới hạn số yêu cầu được gửi đồng thời qua từng khóa API của nhà cung cấp này; mỗi khóa có bộ đếm riêng và một luồng được tính cho đến khi kết thúc. Khi đạt giới hạn, yêu cầu không phải chờ: nó chuyển sang khóa hoặc nhà cung cấp khác phục vụ cùng bí danh mô hình, hoặc thất bại với lỗi 429 nếu không còn chỗ trống. Để trống hoặc 0 để không giới hạn.",
       "maxConcurrencyPlaceholder": "Không giới hạn",

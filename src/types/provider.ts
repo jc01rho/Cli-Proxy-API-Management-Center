@@ -149,5 +149,6 @@ export interface OpenAIProviderConfig extends ProviderRuntimePolicy, ProviderBeh
   /** Original index in the backend openai-compatibility array. */
   sourceIndex?: number;
   systemContentAsString?: boolean;
+  streamOnly?: boolean;
   [key: string]: unknown;
 }

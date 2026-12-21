@@ -58,7 +58,7 @@ import { CheckboxField } from './CheckboxField';
 import { ModelEntriesEditor } from './ModelEntriesEditor';
 import { FormDisclosure, FormSection } from './FormSection';
 import styles from './sharedForm.module.scss';
-import { DEFAULT_COMMANDCODE_BASE_URL } from '@/components/providers/utils';
+import { DEFAULT_COMMANDCODE_BASE_URL, DEFAULT_MINIMAX_BASE_URL } from '@/components/providers/utils';
 import { MAX_CREDENTIAL_WEIGHT } from '@/utils/credentialWeight';
 import { FieldLabel } from '@/components/ui/FieldLabel';
 import { readRuntimePolicy, validateRuntimePolicy } from '../../runtimePolicy';
@@ -138,7 +138,9 @@ function buildInitialForm(
             ? XAI_API_BASE_URL
             : brand === 'commandcode'
               ? DEFAULT_COMMANDCODE_BASE_URL
-              : '',
+              : brand === 'minimax'
+                ? DEFAULT_MINIMAX_BASE_URL
+                : '',
       proxyUrl: '',
       prefix: '',
       disabled: false,
@@ -603,6 +605,8 @@ function ProviderFields({
       ? { status: connectivity.codexStatus, run: connectivity.runCodex }
       : brand === 'mistral'
         ? { status: connectivity.mistralStatus, run: connectivity.runMistral }
+      : brand === 'minimax'
+        ? { status: connectivity.minimaxStatus, run: connectivity.runMinimax }
       : brand === 'gemini' || brand === 'interactions'
         ? { status: connectivity.geminiStatus, run: connectivity.runGemini }
         : isClaudeLikeBrand(brand)

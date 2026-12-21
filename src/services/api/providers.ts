@@ -156,6 +156,7 @@ const serializeProviderKey = (config: ProviderKeyConfig, family: ProviderFamily)
   if (config.fingerprintProfile?.trim()) {
     payload['fingerprint-profile'] = config.fingerprintProfile.trim();
   }
+  if (family === 'minimax' && config.comment?.trim()) payload.comment = config.comment.trim();
   if (config.billingClass) payload['billing-class'] = config.billingClass;
   return payload;
 };
@@ -263,6 +264,7 @@ export type ProviderFamily =
   | 'xai'
   | 'claude'
   | 'vertex'
+  | 'minimax'
   | 'openai-compatibility';
 export type NativeProviderFamily = Exclude<ProviderFamily, 'openai-compatibility'>;
 type KeyConfig = ProviderKeyConfig | GeminiKeyConfig;
@@ -337,12 +339,14 @@ const putGroups = (
 ) =>
   client.put(
     `/config/api-keys/${family}`,
-    groups.map((group) => ({
-      ...cleanModelTestFields(family === 'openai-compatibility' ? removeTestModel(group) : group),
-      keys: (group.keys as unknown[]).map((key) =>
-        isRecord(key) ? cleanModelTestFields(key) : key
-      ),
-    })),
+    family === 'minimax'
+      ? groups
+      : groups.map((group) => ({
+          ...cleanModelTestFields(family === 'openai-compatibility' ? removeTestModel(group) : group),
+          keys: (group.keys as unknown[]).map((key) =>
+            isRecord(key) ? cleanModelTestFields(key) : key
+          ),
+        })),
     { headers: { 'If-Match': etag } }
   );
 
@@ -988,6 +992,11 @@ export const providersApi = {
     updateKey('vertex', apiKey, baseUrl, config),
   deleteVertexConfig: (apiKey: string, baseUrl?: string, source?: ProviderSource) =>
     deleteKey('vertex', apiKey, baseUrl, source),
+  createMinimaxConfig: (config: ProviderKeyConfig) => createKey('minimax', config),
+  updateMinimaxConfig: (apiKey: string, baseUrl: string | undefined, config: ProviderKeyConfig) =>
+    updateKey('minimax', apiKey, baseUrl, config),
+  deleteMinimaxConfig: (apiKey: string, baseUrl?: string, source?: ProviderSource) =>
+    deleteKey('minimax', apiKey, baseUrl, source),
   async getMetaConfigs() {
     return normalizeProviderGroups(await getGroups('meta')) as ProviderKeyConfig[];
   },

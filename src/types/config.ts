@@ -48,6 +48,7 @@ export interface Config {
   openaiCompatibility?: OpenAIProviderConfig[];
   commandcodeApiKeys?: ProviderKeyConfig[];
   mistralApiKeys?: ProviderKeyConfig[];
+  minimaxApiKeys?: ProviderKeyConfig[];
   opencodeApiKeys?: ProviderKeyConfig[];
    oauthExcludedModels?: Record<string, string[]>;
    oauthEndpointOverrides?: Record<string, Record<string, string>>;

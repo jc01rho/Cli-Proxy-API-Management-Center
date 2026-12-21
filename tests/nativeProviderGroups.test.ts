@@ -239,6 +239,7 @@ for (const family of [
   'vertex',
   'xai',
   'meta',
+  'minimax',
 ] as const) {
   test(`${family}: create empty group, append sparse credential, delete group`, async () => {
     const other = { name: 'same', keys: [], future: [1] };

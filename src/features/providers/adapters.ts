@@ -75,6 +75,7 @@ function providerKeyToResource(
     | 'claude'
     | 'vertex'
     | 'mistral'
+    | 'minimax'
     | 'opencode',
   config: GeminiKeyConfig | ProviderKeyConfig,
   index: number
@@ -172,6 +173,10 @@ export function vertexToResource(config: ProviderKeyConfig, index: number): Prov
 
 export function mistralToResource(config: ProviderKeyConfig, index: number): ProviderResource {
   return providerKeyToResource('mistral', config, index);
+}
+
+export function minimaxToResource(config: ProviderKeyConfig, index: number): ProviderResource {
+  return providerKeyToResource('minimax', config, index);
 }
 
 export function opencodeToResource(config: ProviderKeyConfig, index: number): ProviderResource {

@@ -23,6 +23,7 @@ const groupFields = [
   'headers',
   'models',
   'excluded-models',
+  'comment',
   'disable-cooling',
   'request-retry',
   'quota-cooldown-seconds',

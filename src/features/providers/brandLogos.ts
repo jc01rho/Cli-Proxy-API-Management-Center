@@ -6,6 +6,7 @@ import devinLightLogo from '@/assets/icons/devin.svg';
 import devinDarkLogo from '@/assets/icons/devin-dark.svg';
 import geminiLogo from '@/assets/icons/gemini.svg';
 import mistralLogo from '@/assets/icons/mistral.svg';
+import minimaxLogo from '@/assets/icons/minimax.svg';
 import opencodeLogo from '@/assets/icons/codex.svg';
 import openaiLightLogo from '@/assets/icons/openai-light.svg';
 import openaiDarkLogo from '@/assets/icons/openai-dark.svg';
@@ -38,6 +39,7 @@ export const PROVIDER_LOGOS: Record<ProviderBrandLogoKey, ProviderBrandLogo> = {
   commandcode: { src: commandcodeLogo },
   meta: { src: metaLogo, transparent: true },
   mistral: { src: mistralLogo },
+  minimax: { src: minimaxLogo },
   opencode: { src: opencodeLogo },
   devin: { src: devinLightLogo, darkSrc: devinDarkLogo, transparent: true },
   xai: { src: xaiLightLogo, darkSrc: xaiDarkLogo, transparent: true },

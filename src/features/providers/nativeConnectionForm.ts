@@ -9,6 +9,7 @@ import { isRecord } from '@/utils/helpers';
 import type { NativeProviderFamily } from '@/services/api/providers';
 import { normalizeConnectionPool } from '@/services/api/connectionPool';
 import { buildNativeGroupSettings, readNativeGroupSettings } from './nativeGroupSettings';
+import { PROVIDER_DESCRIPTORS } from './descriptors';
 import type { ProviderEntryFormInput, ProviderResource } from './types';
 
 export interface NativeConnectionFormOutput {
@@ -142,6 +143,7 @@ export function readSharedForm(
   return {
     ...defaults,
     name: shared.name,
+    comment: shared.comment,
     baseUrl: shared.baseUrl,
     prefix: shared.prefix,
     proxyUrl: shared.proxyUrl,
@@ -172,6 +174,8 @@ export function buildSharedSettings(
   for (const field of ['name', 'baseUrl', 'prefix', 'proxyUrl'] as const)
     draft[field] = form[field];
   if (form.priority !== initial.priority) draft.priority = String(form.priority ?? '');
+  if (PROVIDER_DESCRIPTORS[family].supportsComment && form.comment !== initial.comment)
+    draft.comment = form.comment;
   if (form.headers !== initial.headers)
     draft.headers = JSON.stringify(
       Object.fromEntries(

@@ -29,6 +29,7 @@ export function readNativeGroupSettings(group: Group) {
   }));
   return {
     name: text(group.name),
+    comment: text(group.comment),
     baseUrl: text(group['base-url']),
     prefix: text(group.prefix),
     proxyUrl: text(group['proxy-url']),
@@ -94,6 +95,8 @@ export function buildNativeGroupSettings(
   }
   if (draft.priority !== initial.priority)
     set(out, 'priority', integer(draft.priority, 'plugin_management.invalid_priority'));
+  if (PROVIDER_DESCRIPTORS[family].supportsComment && draft.comment !== initial.comment)
+    set(out, 'comment', (draft.comment ?? '').trim() || undefined);
   if (draft.headers !== initial.headers) {
     let value: unknown;
     if (draft.headers.trim()) {

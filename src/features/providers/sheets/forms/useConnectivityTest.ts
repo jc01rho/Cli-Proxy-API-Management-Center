@@ -12,6 +12,7 @@ import {
   INTERACTIONS_API_REVISION,
   buildOpenAIChatCompletionsEndpoint,
   buildMistralChatCompletionsEndpoint,
+  buildMinimaxMessagesEndpoint,
   buildOpenCodeChatCompletionsEndpoint,
   buildOpenCodeProbeHeaders,
   buildOpenCodeSessionId,
@@ -220,6 +221,7 @@ export interface UseConnectivityTestResult {
   openaiStatuses: ConnectivityStatus[];
   codexStatus: ConnectivityStatus;
   mistralStatus: ConnectivityStatus;
+  minimaxStatus: ConnectivityStatus;
   geminiStatus: ConnectivityStatus;
   claudeStatus: ConnectivityStatus;
   commandcodeStatus: ConnectivityStatus;
@@ -229,6 +231,7 @@ export interface UseConnectivityTestResult {
   runOpenAIAllKeys: () => Promise<void>;
   runCodex: () => Promise<void>;
   runMistral: () => Promise<void>;
+  runMinimax: () => Promise<void>;
   runGemini: () => Promise<void>;
   runClaude: () => Promise<void>;
   runOpenCode: () => Promise<void>;
@@ -281,11 +284,13 @@ export function useConnectivityTest(
   );
   const [codexStatus, setCodexStatus] = useState<ConnectivityStatus>(IDLE);
   const [mistralStatus, setMistralStatus] = useState<ConnectivityStatus>(IDLE);
+  const [minimaxStatus, setMinimaxStatus] = useState<ConnectivityStatus>(IDLE);
   const [geminiStatus, setGeminiStatus] = useState<ConnectivityStatus>(IDLE);
   const [claudeStatus, setClaudeStatus] = useState<ConnectivityStatus>(IDLE);
   const [commandcodeStatus, setCommandcodeStatus] = useState<ConnectivityStatus>(IDLE);
   const [opencodeStatus, setOpencodeStatus] = useState<ConnectivityStatus>(IDLE);
   const [inFlight, setInFlight] = useState(0);
+  const minimaxProbeRevision = useRef(0);
 
   const entrySignatures = useMemo(
     () =>
@@ -336,18 +341,25 @@ export function useConnectivityTest(
       apiKey ?? '',
       fallbackApiKey ?? '',
       authIndex ?? '',
+      brand,
+      savedProxyUrl ?? '',
+      maxOutputTokens ?? '',
       h,
       m,
     ].join('||');
-  }, [apiKey, authIndex, baseUrl, proxyUrl, fallbackApiKey, testModel, formHeaders, models]);
+  }, [apiKey, authIndex, baseUrl, proxyUrl, fallbackApiKey, testModel, formHeaders, models, brand, savedProxyUrl, maxOutputTokens]);
 
   const lastSignatureRef = useRef(signature);
+  useEffect(() => () => {
+    minimaxProbeRevision.current += 1;
+  }, [signature]);
   useEffect(() => {
     if (lastSignatureRef.current === signature) return;
     lastSignatureRef.current = signature;
     setOpenaiStatuses((prev) => prev.map(() => IDLE));
     setCodexStatus(IDLE);
     setMistralStatus(IDLE);
+    setMinimaxStatus(IDLE);
     setGeminiStatus(IDLE);
     setClaudeStatus(IDLE);
     setCommandcodeStatus(IDLE);
@@ -1063,10 +1075,107 @@ export function useConnectivityTest(
     proxyUrl,
   ]);
 
+  const runMinimax = useCallback(async (): Promise<void> => {
+    if (brand !== 'minimax') return;
+    const revision = ++minimaxProbeRevision.current;
+
+    const trimmedBase = baseUrl.trim();
+    const endpoint = buildMinimaxMessagesEndpoint(trimmedBase);
+    if (!endpoint) {
+      setMinimaxStatus({ state: 'error', message: messages.endpointInvalid });
+      return;
+    }
+
+    const model = pickModel(testModel, models);
+    if (!model) {
+      setMinimaxStatus({ state: 'error', message: messages.modelRequired });
+      return;
+    }
+
+    const customHeaders = buildHeaderObject(formHeaders);
+    const explicitKey = (apiKey ?? '').trim();
+    const persistedKey = (fallbackApiKey ?? '').trim();
+    const hasApiKey = hasHeader(customHeaders, 'x-api-key');
+    const resolvedKey = explicitKey || persistedKey;
+    const resolvedAuthIndex = (authIndex ?? '').trim() || undefined;
+
+    if (!resolvedKey && !hasApiKey && !resolvedAuthIndex) {
+      setMinimaxStatus({ state: 'error', message: messages.apiKeyRequired });
+      return;
+    }
+
+    const defaults: Record<string, string> = {
+      'Content-Type': 'application/json',
+      'Accept': 'application/json',
+      'Anthropic-Version': '2023-06-01',
+      'Anthropic-Dangerous-Direct-Browser-Access': 'true',
+      'User-Agent': 'MiniMaxCode',
+      'X-Mavis-Agent-Id': 'main',
+      'X-Mavis-Timezone-Offset': String(-new Date().getTimezoneOffset() * 60),
+    };
+    const headerObj = { ...customHeaders };
+    for (const [name, value] of Object.entries(defaults)) {
+      if (!hasHeader(headerObj, name)) headerObj[name] = value;
+    }
+    if (!hasHeader(headerObj, 'x-api-key')) {
+      if (resolvedKey) headerObj['x-api-key'] = resolvedKey;
+      else if (resolvedAuthIndex) headerObj['x-api-key'] = '$TOKEN$';
+    }
+
+    setMinimaxStatus({ state: 'loading', message: '' });
+    setInFlight((n) => n + 1);
+    try {
+      const result = await requestProbe(
+        {
+          authIndex: resolvedAuthIndex,
+          proxy_url: proxyUrl,
+          method: 'POST',
+          url: endpoint,
+          header: headerObj,
+          data: JSON.stringify({
+            model,
+            max_tokens: maxOutputTokens ?? 8,
+            messages: [{ role: 'user', content: 'Hi' }],
+          }),
+        },
+        savedProxyUrl
+      );
+      if (result.statusCode < 200 || result.statusCode >= 300) {
+        throw new Error(getApiCallErrorMessage(result));
+      }
+      if (revision === minimaxProbeRevision.current) {
+        setMinimaxStatus({ state: 'success', message: '' });
+      }
+    } catch (err) {
+      if (revision === minimaxProbeRevision.current) {
+        setMinimaxStatus({
+          state: 'error',
+          message: requestFailureMessage(err, messages),
+        });
+      }
+    } finally {
+      setInFlight((n) => n - 1);
+    }
+  }, [
+    apiKey,
+    authIndex,
+    baseUrl,
+    brand,
+    fallbackApiKey,
+    formHeaders,
+    maxOutputTokens,
+    messages,
+    models,
+    testModel,
+    savedProxyUrl,
+    proxyUrl,
+  ]);
+
   return {
     openaiStatuses,
     codexStatus,
     mistralStatus,
+    minimaxStatus,
     geminiStatus,
     claudeStatus,
     commandcodeStatus,
@@ -1076,6 +1185,7 @@ export function useConnectivityTest(
     runOpenAIAllKeys,
     runCodex,
     runMistral,
+    runMinimax,
     runGemini,
     runClaude,
     runOpenCode,

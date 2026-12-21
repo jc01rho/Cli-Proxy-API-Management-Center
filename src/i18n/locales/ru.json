@@ -2843,6 +2843,7 @@
       "claude": "Claude",
       "vertex": "Vertex",
       "mistral": "Mistral AI",
+      "minimax": "MiniMax",
       "opencode": "OpenCode",
       "openaiCompatibility": "OpenAI-совместимый",
       "ampcode": "Amp CLI",

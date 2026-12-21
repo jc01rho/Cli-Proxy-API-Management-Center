@@ -539,6 +539,10 @@ export const normalizeConfigResponse = (raw: unknown): Config => {
     at('api-keys.vertex'),
     'vertex'
   ) as ProviderKeyConfig[];
+  config.minimaxApiKeys = normalizeProviderGroups(
+    at('api-keys.minimax'),
+    'minimax'
+  ) as ProviderKeyConfig[];
   config.openaiCompatibility = normalizeProviderGroups(
     at('api-keys.openai-compatibility'),
     'openai-compatibility'

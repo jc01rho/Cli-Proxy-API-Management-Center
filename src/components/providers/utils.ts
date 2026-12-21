@@ -12,6 +12,7 @@ import {
 const DISABLE_ALL_MODELS_RULE = '*';
 const DEFAULT_GEMINI_BASE_URL = 'https://generativelanguage.googleapis.com';
 export const DEFAULT_COMMANDCODE_BASE_URL = 'https://api.commandcode.ai';
+export const DEFAULT_MINIMAX_BASE_URL = 'https://api.minimax.io/anthropic';
 export const DEFAULT_COMMANDCODE_PROBE_MODEL = 'claude-sonnet-5';
 
 export const hasDisableAllModelsRule = (models?: string[]) =>
@@ -71,6 +72,12 @@ export const buildMistralChatCompletionsEndpoint = (baseUrl: string): string => 
   if (/\/v1\/models$/i.test(trimmed)) return trimmed.replace(/\/models$/i, '/chat/completions');
   if (/\/v1$/i.test(trimmed)) return `${trimmed}/chat/completions`;
   return `${trimmed}/v1/chat/completions`;
+};
+
+export const buildMinimaxMessagesEndpoint = (baseUrl: string): string => {
+  const trimmed = normalizeUpstreamBaseUrl(baseUrl, DEFAULT_MINIMAX_BASE_URL);
+  if (!trimmed) return '';
+  return `${trimmed}/v1/messages`;
 };
 
 export const buildCodexResponsesEndpoint = (baseUrl: string): string => {

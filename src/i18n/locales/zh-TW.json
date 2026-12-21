@@ -2823,6 +2823,7 @@
       "claude": "Claude",
       "vertex": "Vertex",
       "mistral": "Mistral AI",
+      "minimax": "MiniMax",
       "opencode": "OpenCode",
       "openaiCompatibility": "OpenAI 相容",
       "ampcode": "Amp CLI",

@@ -27,6 +27,7 @@ import {
   interactionsToResource,
   metaToResource,
   mistralToResource,
+  minimaxToResource,
   opencodeToResource,
   openaiToResource,
   qiniuCloudToResource,
@@ -169,6 +170,7 @@ export const buildProviderKeyConfig = (
     | 'claude'
     | 'vertex'
     | 'mistral'
+    | 'minimax'
     | 'opencode',
   input: ProviderEntryFormInput,
   existing?: ProviderKeyConfig | null
@@ -583,6 +585,9 @@ export const buildProviderGroups = (config: Config): ProviderGroup[] => {
         break;
       case 'mistral':
         resources = (config.mistralApiKeys ?? []).map((c, i) => mistralToResource(c, i));
+        break;
+      case 'minimax':
+        resources = (config.minimaxApiKeys ?? []).map((c, i) => minimaxToResource(c, i));
         break;
       case 'opencode':
         resources = (config.opencodeApiKeys ?? []).map((c, i) => opencodeToResource(c, i));

@@ -24,6 +24,7 @@ export type ProviderBrand =
   | 'claude'
   | 'vertex'
   | 'mistral'
+  | 'minimax'
   | 'opencode'
   | 'openaiCompatibility'
   | 'apikeyFun'
@@ -52,6 +53,7 @@ export type ProviderResourceSelector =
   | { brand: 'claude'; apiKey: string; baseUrl?: string; index: number }
   | { brand: 'vertex'; apiKey: string; baseUrl?: string; index: number }
   | { brand: 'mistral'; apiKey: string; baseUrl?: string; index: number }
+  | { brand: 'minimax'; apiKey: string; baseUrl?: string; index: number }
   | { brand: 'opencode'; apiKey: string; baseUrl?: string; index: number }
   | { brand: 'openaiCompatibility'; name: string; index: number }
   | {

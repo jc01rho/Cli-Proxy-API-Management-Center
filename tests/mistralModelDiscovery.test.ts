@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, spyOn, test } from 'bun:test';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { buildMistralChatCompletionsEndpoint } from '../src/components/providers/utils';
+import { buildMinimaxMessagesEndpoint, buildMistralChatCompletionsEndpoint } from '../src/components/providers/utils';
 import { PROVIDER_DESCRIPTORS } from '../src/features/providers/descriptors';
 import {
   useConnectivityTest,
@@ -34,6 +34,42 @@ const messages: ConnectivityErrorMessages = {
 
 let requestSpy: ReturnType<typeof spyOn<typeof apiCallApi, 'request'>> | undefined;
 afterEach(() => requestSpy?.mockRestore());
+
+describe('MiniMax connectivity', () => {
+  test('uses the runtime Messages path even when the base ends in v1', () => {
+    expect(buildMinimaxMessagesEndpoint('https://example.invalid/v1')).toBe(
+      'https://example.invalid/v1/v1/messages'
+    );
+  });
+
+  test('sends a Messages request with MiniMax client headers', async () => {
+    requestSpy = spyOn(apiCallApi, 'request').mockResolvedValue({
+      statusCode: 200,
+      header: {},
+      bodyText: '',
+      body: {},
+    });
+    const hook = captureHook(() => useConnectivityTest({
+      brand: 'minimax',
+      baseUrl: '',
+      apiKey: 'fixture-key',
+      testModel: 'MiniMax-M2.5',
+      models: [],
+      formHeaders: [],
+    }, messages));
+    await hook.runMinimax();
+    const request = requestSpy.mock.calls[0][0];
+    expect(request.method).toBe('POST');
+    expect(request.url).toBe('https://api.minimax.io/anthropic/v1/messages');
+    expect(request.header?.['User-Agent']).toBe('MiniMaxCode');
+    expect(request.header?.['Anthropic-Version']).toBe('2023-06-01');
+    expect(request.header?.['x-api-key']).toBe('fixture-key');
+    expect(JSON.parse(String(request.data))).toMatchObject({
+      model: 'MiniMax-M2.5',
+      messages: [{ role: 'user', content: 'Hi' }],
+    });
+  });
+});
 
 describe('Mistral model discovery and connectivity', () => {
   test('exposes the model list and test controls', () => {

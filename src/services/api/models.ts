@@ -420,6 +420,7 @@ export const modelsApi = {
       const revision = apiClient.getConnectionRevision();
       const collected: ReturnType<typeof normalizeModelList> = [];
       const seen = new Set<string>();
+      const cursors = new Set<string>();
       let afterId = '';
 
       for (let page = 0; page < 20; page += 1) {
@@ -450,14 +451,17 @@ export const modelsApi = {
         }
 
         const hasMore = isRecord(payload) && payload.has_more === true;
-        if (!hasMore) break;
+        if (!hasMore) return collected;
         const lastId =
           isRecord(payload) && typeof payload.last_id === 'string' ? payload.last_id.trim() : '';
-        if (!lastId || lastId === afterId) break;
+        if (!lastId || cursors.has(lastId)) {
+          throw new Error('Invalid MiniMax model pagination cursor');
+        }
+        cursors.add(lastId);
         afterId = lastId;
       }
 
-      return collected;
+      throw new Error('MiniMax model pagination limit exceeded');
     })();
 
     MINIMAX_MODELS_IN_FLIGHT.set(signature, request);

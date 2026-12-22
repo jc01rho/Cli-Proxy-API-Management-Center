@@ -156,6 +156,16 @@ describe('MiniMax model discovery', () => {
     expect(buildMinimaxClientHeaders(new KoreaDate())['X-Mavis-Timezone-Offset']).toBe('32400');
   });
 
+  test('rejects an incomplete catalog when the next cursor is missing', async () => {
+    requestSpy = spyOn(apiCallApi, 'request').mockResolvedValue({
+      statusCode: 200,
+      header: {},
+      bodyText: '',
+      body: { data: [{ id: 'first' }], has_more: true },
+    });
+    await expect(modelsApi.fetchMinimaxModelsViaApiCall('', 'fixture-key')).rejects.toThrow();
+  });
+
   test('keeps custom headers and sends $TOKEN$ for an auth-index credential', async () => {
     requestSpy = spyOn(apiCallApi, 'request').mockResolvedValue({
       statusCode: 200,

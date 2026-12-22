@@ -72,6 +72,31 @@ describe('sponsor custom endpoint isolation', () => {
     expect(bundle.gemini).toEqual([]);
   });
 
+  test('APIKEY.FUN defaults to global acceleration and resolves the mainland endpoint', () => {
+    const definition = getSponsorProviderDefinition('apikeyFun');
+    expect(definition.resolveBaseUrl(undefined)).toBe('https://ai.api.tm');
+    expect(definition.resolveBaseUrl('https://slb.api.tm/v1')).toBe('https://slb.api.tm');
+  });
+
+  test('APIKEY.FUN keeps claiming configs saved with the previous endpoints', () => {
+    const definition = getSponsorProviderDefinition('apikeyFun');
+    for (const [legacy, current] of [
+      ['https://api.apikey.fan', 'https://ai.api.tm'],
+      ['https://slb.apikey.fan', 'https://slb.api.tm'],
+    ]) {
+      const raw = buildApiKeyFunRaw({
+        ...openAIConfig('saved', `${legacy}/v1`),
+        claudeApiKeys: [{ apiKey: 'fixture', baseUrl: legacy }],
+        codexApiKeys: [{ apiKey: 'fixture', baseUrl: `${legacy}/v1/` }],
+      });
+      expect([raw.openai.length, raw.claude.length, raw.codex.length]).toEqual([1, 1, 1]);
+      expect(definition.resolveBaseUrl(`${legacy}/v1`)).toBe(current);
+    }
+    expect(
+      buildApiKeyFunRaw(openAIConfig('saved', 'https://api.apikey.fan.example.com/v1')).openai
+    ).toEqual([]);
+  });
+
   test('keeps APIKEY.FUN-named custom endpoints in the generic OpenAI group', () => {
     expect(buildApiKeyFunRaw(customOpenAIConfig(APIKEY_FUN_PROVIDER_NAME)).openai).toEqual([]);
   });

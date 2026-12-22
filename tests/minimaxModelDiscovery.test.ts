@@ -5,7 +5,7 @@ import { createInstance } from 'i18next';
 import { I18nextProvider } from 'react-i18next';
 import en from '@/i18n/locales/en.json';
 import { BaseProviderForm } from '@/features/providers/sheets/forms/BaseProviderForm';
-import { buildMinimaxModelsEndpoint } from '../src/components/providers/utils';
+import { buildMinimaxClientHeaders, buildMinimaxModelsEndpoint } from '../src/components/providers/utils';
 import { PROVIDER_DESCRIPTORS } from '../src/features/providers/descriptors';
 import {
   MODEL_DISCOVERY_BRANDS,
@@ -109,6 +109,51 @@ describe('MiniMax model discovery', () => {
     );
     expect(models.map((model) => model.name)).toEqual(['MiniMax-M4', 'MiniMax-M3.1-Flash']);
     expect(models[1].displayName).toBe('MiniMax M3.1 Flash');
+  });
+
+  test('follows has_more with after_id until the catalog is complete', async () => {
+    requestSpy = spyOn(apiCallApi, 'request')
+      .mockResolvedValueOnce({
+        statusCode: 200,
+        header: {},
+        bodyText: '',
+        body: {
+          data: [{ id: 'MiniMax-M4', display_name: 'MiniMax-M4', type: 'model' }],
+          first_id: 'MiniMax-M4',
+          has_more: true,
+          last_id: 'MiniMax-M4',
+        },
+      })
+      .mockResolvedValueOnce({
+        statusCode: 200,
+        header: {},
+        bodyText: '',
+        body: {
+          data: [{ id: 'MiniMax-M3', display_name: 'MiniMax-M3', type: 'model' }],
+          first_id: 'MiniMax-M3',
+          has_more: false,
+          last_id: 'MiniMax-M3',
+        },
+      });
+    const models = await modelsApi.fetchMinimaxModelsViaApiCall(
+      'https://api.minimax.io/anthropic',
+      'fixture-key'
+    );
+    expect(models.map((model) => model.name)).toEqual(['MiniMax-M4', 'MiniMax-M3']);
+    expect(requestSpy.mock.calls).toHaveLength(2);
+    expect(requestSpy.mock.calls[0][0].url).toBe('https://api.minimax.io/anthropic/v1/models');
+    expect(requestSpy.mock.calls[1][0].url).toBe(
+      'https://api.minimax.io/anthropic/v1/models?after_id=MiniMax-M4'
+    );
+  });
+
+  test('sends the runtime timezone offset in seconds east of UTC', () => {
+    class KoreaDate extends Date {
+      getTimezoneOffset() {
+        return -540;
+      }
+    }
+    expect(buildMinimaxClientHeaders(new KoreaDate())['X-Mavis-Timezone-Offset']).toBe('32400');
   });
 
   test('keeps custom headers and sends $TOKEN$ for an auth-index credential', async () => {

@@ -417,20 +417,47 @@ export const modelsApi = {
     if (existing) return existing;
 
     const request = (async () => {
-      const result = await apiCallApi.request({
-        authIndex: trimmedAuthIndex,
-        proxy_url: proxyUrl?.trim() || undefined,
-        method: 'GET',
-        url: endpoint,
-        header: Object.keys(resolvedHeaders).length ? resolvedHeaders : undefined,
-      });
+      const revision = apiClient.getConnectionRevision();
+      const collected: ReturnType<typeof normalizeModelList> = [];
+      const seen = new Set<string>();
+      let afterId = '';
 
-      if (result.statusCode < 200 || result.statusCode >= 300) {
-        throw new Error(getApiCallErrorMessage(result));
+      for (let page = 0; page < 20; page += 1) {
+        const url = new URL(endpoint);
+        if (afterId) url.searchParams.set('after_id', afterId);
+
+        const result = await apiCallApi.request({
+          authIndex: trimmedAuthIndex,
+          proxy_url: proxyUrl?.trim() || undefined,
+          method: 'GET',
+          url: url.toString(),
+          header: Object.keys(resolvedHeaders).length ? resolvedHeaders : undefined,
+        });
+        if (revision !== apiClient.getConnectionRevision()) {
+          throw new DOMException('The management connection changed.', 'AbortError');
+        }
+
+        if (result.statusCode < 200 || result.statusCode >= 300) {
+          throw new Error(getApiCallErrorMessage(result));
+        }
+
+        const payload = result.body ?? result.bodyText;
+        for (const model of normalizeModelList(payload, { dedupe: false })) {
+          const key = model.name.toLowerCase();
+          if (!key || seen.has(key)) continue;
+          seen.add(key);
+          collected.push(model);
+        }
+
+        const hasMore = isRecord(payload) && payload.has_more === true;
+        if (!hasMore) break;
+        const lastId =
+          isRecord(payload) && typeof payload.last_id === 'string' ? payload.last_id.trim() : '';
+        if (!lastId || lastId === afterId) break;
+        afterId = lastId;
       }
 
-      const payload = result.body ?? result.bodyText;
-      return normalizeModelList(payload, { dedupe: true });
+      return collected;
     })();
 
     MINIMAX_MODELS_IN_FLIGHT.set(signature, request);

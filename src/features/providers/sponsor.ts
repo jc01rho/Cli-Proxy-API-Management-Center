@@ -39,8 +39,20 @@ const normalizeText = (value: string | undefined | null): string =>
     .trim()
     .toLowerCase();
 
-const normalizeBaseUrl = (value: string | undefined | null): string =>
-  normalizeText(value).replace(/\/+$/, '');
+// Endpoints APIKEY.FUN used before v1.29.9. Saved configs may still carry them,
+// so they are recognized as the matching current endpoint but never offered.
+const APIKEY_FUN_LEGACY_BASE_URLS = [
+  ['https://api.apikey.fan', APIKEY_FUN_STANDARD_BASE_URL],
+  ['https://slb.apikey.fan', APIKEY_FUN_DIRECT_BASE_URL],
+] as const;
+
+const normalizeBaseUrl = (value: string | undefined | null): string => {
+  const normalized = normalizeText(value).replace(/\/+$/, '');
+  const legacy = APIKEY_FUN_LEGACY_BASE_URLS.find(
+    ([legacyUrl]) => normalized === legacyUrl || normalized === `${legacyUrl}/v1`
+  );
+  return legacy ? normalized.replace(legacy[0], legacy[1]) : normalized;
+};
 
 export const resolveApiKeyFunBaseUrl = (value: string | undefined | null): string => {
   const normalized = normalizeBaseUrl(value);

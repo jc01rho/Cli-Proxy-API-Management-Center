@@ -8,6 +8,8 @@ import { normalizeModelList } from '@/utils/models';
 import { normalizeApiBase } from '@/utils/connection';
 import {
   buildCommandCodeModelsEndpoint,
+  buildMinimaxClientHeaders,
+  buildMinimaxModelsEndpoint,
   buildOpenCodeModelsEndpoint,
 } from '@/components/providers/utils';
 import { REQUEST_TIMEOUT_MS } from '@/utils/constants';
@@ -19,6 +21,7 @@ const DEFAULT_GEMINI_BASE_URL = 'https://generativelanguage.googleapis.com';
 const DEFAULT_ANTHROPIC_VERSION = '2023-06-01';
 const CLAUDE_MODELS_IN_FLIGHT = new Map<string, Promise<ReturnType<typeof normalizeModelList>>>();
 const GEMINI_MODELS_IN_FLIGHT = new Map<string, Promise<ReturnType<typeof normalizeModelList>>>();
+const MINIMAX_MODELS_IN_FLIGHT = new Map<string, Promise<ReturnType<typeof normalizeModelList>>>();
 
 const buildRequestSignature = (
   url: string,
@@ -368,6 +371,104 @@ export const modelsApi = {
       return await request;
     } finally {
       GEMINI_MODELS_IN_FLIGHT.delete(signature);
+    }
+  },
+
+  /**
+   * Fetch MiniMax models from `<base-url>/v1/models` via api-call. MiniMax serves the
+   * Anthropic-compatible list under the same `/anthropic` base and MiniMax Code client
+   * headers the runtime executor uses.
+   */
+  async fetchMinimaxModelsViaApiCall(
+    baseUrl: string,
+    apiKey?: string,
+    headers: Record<string, string> = {},
+    authIndex?: string,
+    proxyUrl?: string
+  ) {
+    const endpoint = buildMinimaxModelsEndpoint(baseUrl);
+    if (!endpoint) {
+      throw new Error('Invalid base url');
+    }
+
+    const trimmedAuthIndex = authIndex?.trim() || undefined;
+    const resolvedHeaders = { ...headers };
+    for (const [name, value] of Object.entries(buildMinimaxClientHeaders())) {
+      if (!hasHeader(resolvedHeaders, name)) resolvedHeaders[name] = value;
+    }
+    let resolvedApiKey = String(apiKey ?? '').trim();
+    if (!resolvedApiKey && !hasHeader(resolvedHeaders, 'x-api-key')) {
+      resolvedApiKey = resolveBearerTokenFromAuthorization(resolvedHeaders);
+    }
+
+    if (resolvedApiKey && !hasHeader(resolvedHeaders, 'x-api-key')) {
+      resolvedHeaders['x-api-key'] = resolvedApiKey;
+    } else if (trimmedAuthIndex && !hasHeader(resolvedHeaders, 'x-api-key')) {
+      resolvedHeaders['x-api-key'] = '$TOKEN$';
+    }
+
+    const signature = buildRequestSignature(
+      endpoint,
+      resolvedHeaders,
+      trimmedAuthIndex,
+      proxyUrl?.trim() || undefined
+    );
+    const existing = MINIMAX_MODELS_IN_FLIGHT.get(signature);
+    if (existing) return existing;
+
+    const request = (async () => {
+      const revision = apiClient.getConnectionRevision();
+      const collected: ReturnType<typeof normalizeModelList> = [];
+      const seen = new Set<string>();
+      const cursors = new Set<string>();
+      let afterId = '';
+
+      for (let page = 0; page < 20; page += 1) {
+        const url = new URL(endpoint);
+        if (afterId) url.searchParams.set('after_id', afterId);
+
+        const result = await apiCallApi.request({
+          authIndex: trimmedAuthIndex,
+          proxy_url: proxyUrl?.trim() || undefined,
+          method: 'GET',
+          url: url.toString(),
+          header: Object.keys(resolvedHeaders).length ? resolvedHeaders : undefined,
+        });
+        if (revision !== apiClient.getConnectionRevision()) {
+          throw new DOMException('The management connection changed.', 'AbortError');
+        }
+
+        if (result.statusCode < 200 || result.statusCode >= 300) {
+          throw new Error(getApiCallErrorMessage(result));
+        }
+
+        const payload = result.body ?? result.bodyText;
+        for (const model of normalizeModelList(payload, { dedupe: false })) {
+          const key = model.name.toLowerCase();
+          if (!key || seen.has(key)) continue;
+          seen.add(key);
+          collected.push(model);
+        }
+
+        const hasMore = isRecord(payload) && payload.has_more === true;
+        if (!hasMore) return collected;
+        const lastId =
+          isRecord(payload) && typeof payload.last_id === 'string' ? payload.last_id.trim() : '';
+        if (!lastId || cursors.has(lastId)) {
+          throw new Error('Invalid MiniMax model pagination cursor');
+        }
+        cursors.add(lastId);
+        afterId = lastId;
+      }
+
+      throw new Error('MiniMax model pagination limit exceeded');
+    })();
+
+    MINIMAX_MODELS_IN_FLIGHT.set(signature, request);
+    try {
+      return await request;
+    } finally {
+      MINIMAX_MODELS_IN_FLIGHT.delete(signature);
     }
   },
 

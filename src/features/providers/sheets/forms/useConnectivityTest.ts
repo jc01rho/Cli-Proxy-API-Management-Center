@@ -12,6 +12,7 @@ import {
   INTERACTIONS_API_REVISION,
   buildOpenAIChatCompletionsEndpoint,
   buildMistralChatCompletionsEndpoint,
+  buildMinimaxClientHeaders,
   buildMinimaxMessagesEndpoint,
   buildOpenCodeChatCompletionsEndpoint,
   buildOpenCodeProbeHeaders,
@@ -1104,15 +1105,7 @@ export function useConnectivityTest(
       return;
     }
 
-    const defaults: Record<string, string> = {
-      'Content-Type': 'application/json',
-      'Accept': 'application/json',
-      'Anthropic-Version': '2023-06-01',
-      'Anthropic-Dangerous-Direct-Browser-Access': 'true',
-      'User-Agent': 'MiniMaxCode',
-      'X-Mavis-Agent-Id': 'main',
-      'X-Mavis-Timezone-Offset': String(-new Date().getTimezoneOffset() * 60),
-    };
+    const defaults = buildMinimaxClientHeaders();
     const headerObj = { ...customHeaders };
     for (const [name, value] of Object.entries(defaults)) {
       if (!hasHeader(headerObj, name)) headerObj[name] = value;

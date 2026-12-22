@@ -42,6 +42,7 @@ describe('model discovery explicit proxy', () => {
     'fetchModelsViaApiCall',
     'fetchClaudeModelsViaApiCall',
     'fetchGeminiModelsViaApiCall',
+    'fetchMinimaxModelsViaApiCall',
   ] as const) {
     for (const proxy of ['  socks5://proxy.invalid:1080  ', ' direct ', '  ', undefined]) {
       it(`${method} normalizes proxy ${JSON.stringify(proxy)}`, async () => {
@@ -65,7 +66,11 @@ describe('model discovery explicit proxy', () => {
     }
   }
 
-  for (const method of ['fetchClaudeModelsViaApiCall', 'fetchGeminiModelsViaApiCall'] as const) {
+  for (const method of [
+    'fetchClaudeModelsViaApiCall',
+    'fetchGeminiModelsViaApiCall',
+    'fetchMinimaxModelsViaApiCall',
+  ] as const) {
     it(`${method} never reuses an old management connection's discovery`, async () => {
       let release!: (value: typeof response) => void;
       const post = spyOn(apiClient, 'post')

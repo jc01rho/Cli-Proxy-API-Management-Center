@@ -80,6 +80,24 @@ export const buildMinimaxMessagesEndpoint = (baseUrl: string): string => {
   return `${trimmed}/v1/messages`;
 };
 
+export const buildMinimaxModelsEndpoint = (baseUrl: string): string => {
+  const trimmed = normalizeUpstreamBaseUrl(baseUrl, DEFAULT_MINIMAX_BASE_URL);
+  if (!trimmed) return '';
+  return `${trimmed}/v1/models`;
+};
+
+// MiniMax Code sends the Anthropic client headers together with its own session
+// headers; the runtime executor mirrors them, so discovery and probes must too.
+export const buildMinimaxClientHeaders = (now: Date = new Date()): Record<string, string> => ({
+  'Content-Type': 'application/json',
+  Accept: 'application/json',
+  'Anthropic-Version': '2023-06-01',
+  'Anthropic-Dangerous-Direct-Browser-Access': 'true',
+  'User-Agent': 'MiniMaxCode',
+  'X-Mavis-Agent-Id': 'main',
+  'X-Mavis-Timezone-Offset': String(-now.getTimezoneOffset() * 60),
+});
+
 export const buildCodexResponsesEndpoint = (baseUrl: string): string => {
   const trimmed = normalizeUpstreamBaseUrl(baseUrl);
   if (!trimmed) return '';

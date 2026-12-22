@@ -18,6 +18,7 @@ export const MODEL_DISCOVERY_BRANDS: ReadonlyArray<ProviderBrand> = [
   'commandcode',
   'opencode',
   'mistral',
+  'minimax',
 ];
 
 export const isModelDiscoveryBrand = (brand: ProviderBrand): boolean =>
@@ -136,6 +137,14 @@ export function useModelDiscovery(args: UseModelDiscoveryArgs): UseModelDiscover
           );
         } else if (brand === 'claude') {
           next = await modelsApi.fetchClaudeModelsViaApiCall(
+            baseUrl,
+            key,
+            baseHeaders,
+            transport.authIndex,
+            transport.proxyUrl
+          );
+        } else if (brand === 'minimax') {
+          next = await modelsApi.fetchMinimaxModelsViaApiCall(
             baseUrl,
             key,
             baseHeaders,

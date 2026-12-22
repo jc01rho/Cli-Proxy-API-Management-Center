@@ -8,6 +8,8 @@ import { normalizeModelList } from '@/utils/models';
 import { normalizeApiBase } from '@/utils/connection';
 import {
   buildCommandCodeModelsEndpoint,
+  buildMinimaxClientHeaders,
+  buildMinimaxModelsEndpoint,
   buildOpenCodeModelsEndpoint,
 } from '@/components/providers/utils';
 import { REQUEST_TIMEOUT_MS } from '@/utils/constants';
@@ -19,6 +21,7 @@ const DEFAULT_GEMINI_BASE_URL = 'https://generativelanguage.googleapis.com';
 const DEFAULT_ANTHROPIC_VERSION = '2023-06-01';
 const CLAUDE_MODELS_IN_FLIGHT = new Map<string, Promise<ReturnType<typeof normalizeModelList>>>();
 const GEMINI_MODELS_IN_FLIGHT = new Map<string, Promise<ReturnType<typeof normalizeModelList>>>();
+const MINIMAX_MODELS_IN_FLIGHT = new Map<string, Promise<ReturnType<typeof normalizeModelList>>>();
 
 const buildRequestSignature = (
   url: string,
@@ -368,6 +371,73 @@ export const modelsApi = {
       return await request;
     } finally {
       GEMINI_MODELS_IN_FLIGHT.delete(signature);
+    }
+  },
+
+  /**
+   * Fetch MiniMax models from `<base-url>/v1/models` via api-call. MiniMax serves the
+   * Anthropic-compatible list under the same `/anthropic` base and MiniMax Code client
+   * headers the runtime executor uses.
+   */
+  async fetchMinimaxModelsViaApiCall(
+    baseUrl: string,
+    apiKey?: string,
+    headers: Record<string, string> = {},
+    authIndex?: string,
+    proxyUrl?: string
+  ) {
+    const endpoint = buildMinimaxModelsEndpoint(baseUrl);
+    if (!endpoint) {
+      throw new Error('Invalid base url');
+    }
+
+    const trimmedAuthIndex = authIndex?.trim() || undefined;
+    const resolvedHeaders = { ...headers };
+    for (const [name, value] of Object.entries(buildMinimaxClientHeaders())) {
+      if (!hasHeader(resolvedHeaders, name)) resolvedHeaders[name] = value;
+    }
+    let resolvedApiKey = String(apiKey ?? '').trim();
+    if (!resolvedApiKey && !hasHeader(resolvedHeaders, 'x-api-key')) {
+      resolvedApiKey = resolveBearerTokenFromAuthorization(resolvedHeaders);
+    }
+
+    if (resolvedApiKey && !hasHeader(resolvedHeaders, 'x-api-key')) {
+      resolvedHeaders['x-api-key'] = resolvedApiKey;
+    } else if (trimmedAuthIndex && !hasHeader(resolvedHeaders, 'x-api-key')) {
+      resolvedHeaders['x-api-key'] = '$TOKEN$';
+    }
+
+    const signature = buildRequestSignature(
+      endpoint,
+      resolvedHeaders,
+      trimmedAuthIndex,
+      proxyUrl?.trim() || undefined
+    );
+    const existing = MINIMAX_MODELS_IN_FLIGHT.get(signature);
+    if (existing) return existing;
+
+    const request = (async () => {
+      const result = await apiCallApi.request({
+        authIndex: trimmedAuthIndex,
+        proxy_url: proxyUrl?.trim() || undefined,
+        method: 'GET',
+        url: endpoint,
+        header: Object.keys(resolvedHeaders).length ? resolvedHeaders : undefined,
+      });
+
+      if (result.statusCode < 200 || result.statusCode >= 300) {
+        throw new Error(getApiCallErrorMessage(result));
+      }
+
+      const payload = result.body ?? result.bodyText;
+      return normalizeModelList(payload, { dedupe: true });
+    })();
+
+    MINIMAX_MODELS_IN_FLIGHT.set(signature, request);
+    try {
+      return await request;
+    } finally {
+      MINIMAX_MODELS_IN_FLIGHT.delete(signature);
     }
   },
 

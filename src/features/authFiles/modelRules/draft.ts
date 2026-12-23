@@ -15,7 +15,7 @@ export type AliasDraftEntry = OAuthModelAliasEntry & { id: string };
 export type AliasDraft = Record<string, AliasDraftEntry[]>;
 export type ExcludedDraft = Record<string, string[]>;
 
-export type AliasRowIssue = 'incomplete' | 'same' | 'duplicate';
+export type AliasRowIssue = 'incomplete' | 'same';
 
 type MakeId = () => string;
 
@@ -83,14 +83,14 @@ export const toAliasMap = (draft: AliasDraft): Record<string, OAuthModelAliasEnt
 };
 
 /**
- * 行级校验，与后端 SanitizeOAuthModelAlias 的丢弃规则一一对应——
- * 后端会**静默丢掉**这些行，所以前端必须在保存前说出来。
+ * Row validation mirroring the rows the backend SanitizeOAuthModelAlias drops
+ * silently, so the editor has to report them before saving.
+ * Rows sharing an alias are kept: the backend rotates them as a model pool.
  */
 export const getAliasRowIssues = (
   entries: readonly AliasDraftEntry[]
 ): Record<string, AliasRowIssue> => {
   const issues: Record<string, AliasRowIssue> = {};
-  const seen = new Set<string>();
   entries.forEach((entry) => {
     if (isBlankRow(entry)) return;
     const name = entry.name.trim();
@@ -101,14 +101,7 @@ export const getAliasRowIssues = (
     }
     if (name === alias) {
       issues[entry.id] = 'same';
-      return;
     }
-    const aliasKey = alias.toLowerCase();
-    if (seen.has(aliasKey)) {
-      issues[entry.id] = 'duplicate';
-      return;
-    }
-    seen.add(aliasKey);
   });
   return issues;
 };

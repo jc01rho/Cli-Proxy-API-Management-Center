@@ -898,7 +898,6 @@
     "model_source_loaded": "已載入 {{count}} 個模型，可在「原模型名稱」中下拉選擇；也可手動輸入。留空儲存將刪除該供應商記錄；開啟「保留原名」會在保留原模型名的同時新增別名。",
     "alias_name_placeholder": "原模型名稱",
     "alias_placeholder": "別名（必填）",
-    "duplicate_alias": "同一供應商下的別名不能重複。",
     "alias_fork_label": "保留原名",
     "add_alias": "新增別名",
     "save_success": "模型別名已更新",

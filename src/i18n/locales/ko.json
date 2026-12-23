@@ -847,7 +847,6 @@
     "model_source_loaded": "{{count}}개 모델을 불러왔습니다. '원본 모델 이름' 드롭다운을 사용하거나 직접 값을 입력하세요. 목록을 비운 채로 저장하면 해당 공급자가 삭제됩니다. '원본 유지'를 활성화하면 원본 이름을 유지하면서 별칭을 추가합니다.",
     "alias_name_placeholder": "원본 모델 이름",
     "alias_placeholder": "별칭(필수)",
-    "duplicate_alias": "이 공급자 내에서 각 별칭은 고유해야 합니다.",
     "alias_fork_label": "원본 유지",
     "add_alias": "별칭 추가",
     "save_success": "모델 별칭이 업데이트되었습니다",

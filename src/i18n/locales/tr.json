@@ -847,7 +847,6 @@
     "model_source_loaded": "{{count}} Model Yüklendi. 'Kaynak Model Adı' Açılır Listesini Kullan veya Özel Değerler Yaz. Boş Liste Kaydetmek O Sağlayıcıyı Kaldırır. Özgün Adı Koruyup Takma Ad Eklemek için 'Özgün Adı Koru' Seçeneğini Etkinleştir.",
     "alias_name_placeholder": "Kaynak Model Adı",
     "alias_placeholder": "Takma Ad (Zorunlu)",
-    "duplicate_alias": "Bu Sağlayıcı için Her Takma Ad Benzersiz Olmalıdır.",
     "alias_fork_label": "Özgün Adı Koru",
     "add_alias": "Takma Ad Ekle",
     "save_success": "Model Takma Adları Güncellendi",

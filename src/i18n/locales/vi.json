@@ -838,7 +838,6 @@
     "model_source_loaded": "Đã tải {{count}} model. Dùng menu thả trong 'Tên model gốc', hoặc nhập giá trị tùy chỉnh. Lưu danh sách trống sẽ xóa provider đó. Bật 'Giữ tên gốc' để giữ tên gốc trong khi thêm bí danh.",
     "alias_name_placeholder": "Tên model gốc",
     "alias_placeholder": "Bí danh (bắt buộc)",
-    "duplicate_alias": "Mỗi bí danh phải là duy nhất cho provider này.",
     "alias_fork_label": "Giữ tên gốc",
     "add_alias": "Thêm bí danh",
     "save_success": "Đã cập nhật bí danh model",

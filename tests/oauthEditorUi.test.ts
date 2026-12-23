@@ -18,7 +18,7 @@ const render = (element: ReturnType<typeof createElement>) =>
   renderToStaticMarkup(createElement(I18nextProvider, { i18n }, element));
 
 function renderRow(
-  overrides: { disabled?: boolean; issue?: 'incomplete' | 'same' | 'duplicate' } = {}
+  overrides: { disabled?: boolean; issue?: 'incomplete' | 'same' } = {}
 ) {
   return render(
     createElement(AliasLedgerRow, {
@@ -87,7 +87,6 @@ describe('model rules workspace UI', () => {
     expect(markup).toContain(`id="${issueId}"`);
     expect(markup).toContain(en.model_rules.row_incomplete);
     expect(markup).toContain('aria-invalid="true"');
-    expect(renderRow({ issue: 'duplicate' })).toContain(en.oauth_model_alias.duplicate_alias);
     expect(renderRow({ issue: 'same' })).toContain(en.model_rules.row_same);
   });
 

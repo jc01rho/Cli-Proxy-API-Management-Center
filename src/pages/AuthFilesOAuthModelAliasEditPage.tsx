@@ -57,7 +57,6 @@ type AliasView = 'ledger' | 'graph';
 const ISSUE_MESSAGE_KEYS = {
   incomplete: 'model_rules.row_incomplete',
   same: 'model_rules.row_same',
-  duplicate: 'oauth_model_alias.duplicate_alias',
 } as const;
 
 export function AuthFilesOAuthModelAliasEditPage() {

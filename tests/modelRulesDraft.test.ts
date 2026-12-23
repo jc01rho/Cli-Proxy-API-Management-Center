@@ -116,16 +116,17 @@ describe('alias draft', () => {
     draft = updateAliasRow(draft, 'codex', draft.codex[3].id, { name: 'same', alias: ' same' });
     draft = addAliasRow(draft, 'codex', makeId);
 
-    const [, duplicate, incomplete, same, blank] = draft.codex;
+    // Rows sharing an alias are a rotating model pool on the backend, not a drop.
+    const [, pooled, incomplete, same, blank] = draft.codex;
+    expect(pooled.alias).toBe('X');
     expect(getAliasRowIssues(draft.codex)).toEqual({
-      [duplicate.id]: 'duplicate',
       [incomplete.id]: 'incomplete',
       [same.id]: 'same',
     });
     expect(getAliasRowIssues(draft.codex)[blank.id]).toBeUndefined();
     expect(findAliasDraftIssue(draft, ['claude', 'codex'])).toEqual({
       provider: 'codex',
-      issue: 'duplicate',
+      issue: 'incomplete',
     });
     expect(findAliasDraftIssue(draft, ['claude'])).toBeNull();
   });

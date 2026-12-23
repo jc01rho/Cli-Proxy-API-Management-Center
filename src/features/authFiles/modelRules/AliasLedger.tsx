@@ -24,7 +24,6 @@ type AliasLedgerRowProps = {
 const ISSUE_KEYS: Record<AliasRowIssue, string> = {
   incomplete: 'model_rules.row_incomplete',
   same: 'model_rules.row_same',
-  duplicate: 'oauth_model_alias.duplicate_alias',
 };
 
 /**

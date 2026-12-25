@@ -359,6 +359,13 @@ describe('v8 scalar read/write path parity', () => {
     'apiKeyIpBlacklistFailureThreshold',
     'fallbackMaxDepth',
     'claudeWarmupMaxTokens',
+    'claudeGuardQueueTimeoutSeconds',
+    'claudeGuardOrgMaxConcurrency',
+    'claudeGuardOrgMaxRequestsPerMinute',
+    'claudeGuardOrgMaxTokensPerMinute',
+    'claudeGuardApiKeyMaxConcurrency',
+    'claudeGuardApiKeyMaxRequestsPerMinute',
+    'claudeGuardApiKeyMaxTokensPerMinute',
     'kiroMaxInflight',
     'responseHeaderTimeoutSeconds',
   ]);
@@ -383,7 +390,11 @@ describe('v8 scalar read/write path parity', () => {
                   ? 'key-based'
                   : field === 'disableImageGeneration'
                     ? 'chat'
-                    : 'fixture-updated';
+                    : field === 'claudeGuardMode'
+                      ? 'enforce'
+                      : field === 'claudeGuardOnExceed'
+                        ? 'fallback'
+                        : 'fixture-updated';
       const config = runVisualConfig(fixture, [{ [field]: value }]);
       const output = config.applyVisualChangesToYaml(fixture);
       const path = [...entry.yamlKeys!];

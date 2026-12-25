@@ -9,6 +9,8 @@ export type RoutingStrategy =
   | 'weighted-round-robin'
   | 'fill-first'
   | 'weight-robin';
+export type ClaudeGuardMode = 'observe' | 'enforce';
+export type ClaudeGuardOnExceed = 'reject' | 'fallback';
 export type PluginStoreAuthType = 'none' | 'bearer' | 'basic' | 'header' | 'github-token';
 export type PluginStoreAuthApplyTo = 'registry' | 'metadata' | 'artifact';
 export type PayloadParamValidationErrorCode =
@@ -71,6 +73,13 @@ export type VisualConfigFieldPath =
   | 'claudeWarmupTimezone'
   | 'claudeWarmupJitter'
   | 'resetCreditAutoUseBeforeExpiry'
+  | 'claudeGuardQueueTimeoutSeconds'
+  | 'claudeGuardOrgMaxConcurrency'
+  | 'claudeGuardOrgMaxRequestsPerMinute'
+  | 'claudeGuardOrgMaxTokensPerMinute'
+  | 'claudeGuardApiKeyMaxConcurrency'
+  | 'claudeGuardApiKeyMaxRequestsPerMinute'
+  | 'claudeGuardApiKeyMaxTokensPerMinute'
   | 'streaming.keepaliveSeconds'
   | 'streaming.bootstrapRetries'
   | 'streaming.nonstreamKeepaliveInterval';
@@ -312,6 +321,16 @@ export type VisualConfigValues = {
   resetCreditAutoUseClaude: boolean;
   resetCreditAutoUseCodex: boolean;
   resetCreditAutoUseBeforeExpiry: string;
+  claudeGuardEnabled: boolean;
+  claudeGuardMode: ClaudeGuardMode;
+  claudeGuardOnExceed: ClaudeGuardOnExceed;
+  claudeGuardQueueTimeoutSeconds: string;
+  claudeGuardOrgMaxConcurrency: string;
+  claudeGuardOrgMaxRequestsPerMinute: string;
+  claudeGuardOrgMaxTokensPerMinute: string;
+  claudeGuardApiKeyMaxConcurrency: string;
+  claudeGuardApiKeyMaxRequestsPerMinute: string;
+  claudeGuardApiKeyMaxTokensPerMinute: string;
   routingSessionAffinityRebindOn: 'any' | 'quota' | 'never';
   routingSessionAffinityRebindOnModels: string[];
   routingStrategy: RoutingStrategy;
@@ -465,6 +484,16 @@ export const DEFAULT_VISUAL_VALUES: VisualConfigValues = {
   resetCreditAutoUseClaude: false,
   resetCreditAutoUseCodex: false,
   resetCreditAutoUseBeforeExpiry: '',
+  claudeGuardEnabled: false,
+  claudeGuardMode: 'observe',
+  claudeGuardOnExceed: 'reject',
+  claudeGuardQueueTimeoutSeconds: '',
+  claudeGuardOrgMaxConcurrency: '',
+  claudeGuardOrgMaxRequestsPerMinute: '',
+  claudeGuardOrgMaxTokensPerMinute: '',
+  claudeGuardApiKeyMaxConcurrency: '',
+  claudeGuardApiKeyMaxRequestsPerMinute: '',
+  claudeGuardApiKeyMaxTokensPerMinute: '',
   routingSessionAffinityRebindOn: 'any',
   routingSessionAffinityRebindOnModels: [],
   routingStrategy: 'round-robin',

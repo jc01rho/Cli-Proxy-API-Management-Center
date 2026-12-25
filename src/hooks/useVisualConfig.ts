@@ -16,6 +16,8 @@ import type {
   PayloadHeaderEntry,
   PayloadParamEntry,
   PayloadParamValueType,
+  ClaudeGuardMode,
+  ClaudeGuardOnExceed,
   PayloadRule,
   RoutingStrategy,
   TokenThresholdRule,
@@ -558,6 +560,25 @@ export function getVisualConfigValidationErrors(
     resetCreditAutoUseBeforeExpiry: getNonNegativeDurationError(
       values.resetCreditAutoUseBeforeExpiry
     ),
+    claudeGuardQueueTimeoutSeconds: getNonNegativeIntegerError(
+      values.claudeGuardQueueTimeoutSeconds
+    ),
+    claudeGuardOrgMaxConcurrency: getNonNegativeIntegerError(values.claudeGuardOrgMaxConcurrency),
+    claudeGuardOrgMaxRequestsPerMinute: getNonNegativeIntegerError(
+      values.claudeGuardOrgMaxRequestsPerMinute
+    ),
+    claudeGuardOrgMaxTokensPerMinute: getNonNegativeIntegerError(
+      values.claudeGuardOrgMaxTokensPerMinute
+    ),
+    claudeGuardApiKeyMaxConcurrency: getNonNegativeIntegerError(
+      values.claudeGuardApiKeyMaxConcurrency
+    ),
+    claudeGuardApiKeyMaxRequestsPerMinute: getNonNegativeIntegerError(
+      values.claudeGuardApiKeyMaxRequestsPerMinute
+    ),
+    claudeGuardApiKeyMaxTokensPerMinute: getNonNegativeIntegerError(
+      values.claudeGuardApiKeyMaxTokensPerMinute
+    ),
     'streaming.keepaliveSeconds': getIntegerError(values.streaming.keepaliveSeconds),
     'streaming.bootstrapRetries': getIntegerError(values.streaming.bootstrapRetries),
     'streaming.nonstreamKeepaliveInterval': getIntegerError(
@@ -894,6 +915,38 @@ export function parseDisableImageGenerationMode(raw: unknown): DisableImageGener
   }
   return 'false';
 }
+
+export function parseClaudeGuardMode(raw: unknown): ClaudeGuardMode {
+  const normalized = typeof raw === 'string' ? raw.trim().toLowerCase() : '';
+  return normalized === 'enforce' ? 'enforce' : 'observe';
+}
+
+export function parseClaudeGuardOnExceed(raw: unknown): ClaudeGuardOnExceed {
+  const normalized = typeof raw === 'string' ? raw.trim().toLowerCase() : '';
+  return normalized === 'fallback' ? 'fallback' : 'reject';
+}
+
+function readOptionalIntString(raw: unknown): string {
+  if (typeof raw === 'number' && Number.isFinite(raw)) return String(raw);
+  if (typeof raw === 'string') return raw.trim();
+  return '';
+}
+
+const CLAUDE_GUARD_INT_FIELDS: ReadonlyArray<readonly [keyof VisualConfigValues, YamlPath]> = [
+  ['claudeGuardQueueTimeoutSeconds', ['claude-guard', 'queue-timeout-seconds']],
+  ['claudeGuardOrgMaxConcurrency', ['claude-guard', 'organization', 'max-concurrency']],
+  [
+    'claudeGuardOrgMaxRequestsPerMinute',
+    ['claude-guard', 'organization', 'max-requests-per-minute'],
+  ],
+  ['claudeGuardOrgMaxTokensPerMinute', ['claude-guard', 'organization', 'max-tokens-per-minute']],
+  ['claudeGuardApiKeyMaxConcurrency', ['claude-guard', 'api-key', 'max-concurrency']],
+  [
+    'claudeGuardApiKeyMaxRequestsPerMinute',
+    ['claude-guard', 'api-key', 'max-requests-per-minute'],
+  ],
+  ['claudeGuardApiKeyMaxTokensPerMinute', ['claude-guard', 'api-key', 'max-tokens-per-minute']],
+];
 
 function parsePayloadHeaders(raw: unknown, idPrefix: string): PayloadHeaderEntry[] {
   const record = asRecord(raw);
@@ -2102,6 +2155,16 @@ function getNextDirtyFields(
       'resetCreditAutoUseClaude',
       'resetCreditAutoUseCodex',
       'resetCreditAutoUseBeforeExpiry',
+      'claudeGuardEnabled',
+      'claudeGuardMode',
+      'claudeGuardOnExceed',
+      'claudeGuardQueueTimeoutSeconds',
+      'claudeGuardOrgMaxConcurrency',
+      'claudeGuardOrgMaxRequestsPerMinute',
+      'claudeGuardOrgMaxTokensPerMinute',
+      'claudeGuardApiKeyMaxConcurrency',
+      'claudeGuardApiKeyMaxRequestsPerMinute',
+      'claudeGuardApiKeyMaxTokensPerMinute',
       'routingStrategy',
       'routingSessionAffinity',
       'routingSessionAffinityTTL',
@@ -2343,6 +2406,9 @@ function parseVisualValuesFromYaml(yamlContent: string): VisualConfigValues {
   const quotaExceeded = asRecord(parsed['quota-exceeded']);
   const claudeWarmup = asRecord(parsed['claude-warmup']);
   const resetCreditAutoUse = asRecord(parsed['reset-credit-auto-use']);
+  const claudeGuard = asRecord(parsed['claude-guard']);
+  const claudeGuardOrg = asRecord(claudeGuard?.organization);
+  const claudeGuardApiKey = asRecord(claudeGuard?.['api-key']);
   const routing = asRecord(parsed.routing);
   const payload = asRecord(v8Requests?.['payload']);
   const streaming = asRecord(v8Requests?.['streaming']);
@@ -2486,6 +2552,24 @@ function parseVisualValuesFromYaml(yamlContent: string): VisualConfigValues {
       typeof resetCreditAutoUse?.['before-expiry'] === 'string'
         ? resetCreditAutoUse['before-expiry']
         : '',
+    claudeGuardEnabled: readConfigBoolean(claudeGuard?.enabled, false),
+    claudeGuardMode: parseClaudeGuardMode(claudeGuard?.mode),
+    claudeGuardOnExceed: parseClaudeGuardOnExceed(claudeGuard?.['on-exceed']),
+    claudeGuardQueueTimeoutSeconds: readOptionalIntString(claudeGuard?.['queue-timeout-seconds']),
+    claudeGuardOrgMaxConcurrency: readOptionalIntString(claudeGuardOrg?.['max-concurrency']),
+    claudeGuardOrgMaxRequestsPerMinute: readOptionalIntString(
+      claudeGuardOrg?.['max-requests-per-minute']
+    ),
+    claudeGuardOrgMaxTokensPerMinute: readOptionalIntString(
+      claudeGuardOrg?.['max-tokens-per-minute']
+    ),
+    claudeGuardApiKeyMaxConcurrency: readOptionalIntString(claudeGuardApiKey?.['max-concurrency']),
+    claudeGuardApiKeyMaxRequestsPerMinute: readOptionalIntString(
+      claudeGuardApiKey?.['max-requests-per-minute']
+    ),
+    claudeGuardApiKeyMaxTokensPerMinute: readOptionalIntString(
+      claudeGuardApiKey?.['max-tokens-per-minute']
+    ),
     quotaAntigravityCredits: readConfigBoolean(antigravity?.['antigravity-credits'], false),
 
     routingStrategy: parseRoutingStrategy(routing?.strategy),
@@ -3125,6 +3209,32 @@ export function useVisualConfig() {
             }
           }
           deleteIfMapEmpty(doc, ['reset-credit-auto-use']);
+        }
+
+        if (
+          dirtyFields.has('claudeGuardEnabled') ||
+          dirtyFields.has('claudeGuardMode') ||
+          dirtyFields.has('claudeGuardOnExceed') ||
+          CLAUDE_GUARD_INT_FIELDS.some(([field]) => dirtyFields.has(field))
+        ) {
+          ensureMapInDoc(doc, ['claude-guard']);
+          if (dirtyFields.has('claudeGuardEnabled')) {
+            setBooleanInDoc(doc, ['claude-guard', 'enabled'], values.claudeGuardEnabled);
+          }
+          if (dirtyFields.has('claudeGuardMode')) {
+            doc.setIn(['claude-guard', 'mode'], values.claudeGuardMode);
+          }
+          if (dirtyFields.has('claudeGuardOnExceed')) {
+            doc.setIn(['claude-guard', 'on-exceed'], values.claudeGuardOnExceed);
+          }
+          for (const [field, path] of CLAUDE_GUARD_INT_FIELDS) {
+            if (!dirtyFields.has(field)) continue;
+            if (path.length === 3) ensureMapInDoc(doc, [path[0], path[1]]);
+            setIntFromStringInDoc(doc, path, values[field]);
+          }
+          deleteIfMapEmpty(doc, ['claude-guard', 'organization']);
+          deleteIfMapEmpty(doc, ['claude-guard', 'api-key']);
+          deleteIfMapEmpty(doc, ['claude-guard']);
         }
 
         const routingDirty =

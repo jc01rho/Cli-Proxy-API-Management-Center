@@ -13,6 +13,7 @@ import {
   BlockSetting,
   FieldHint,
   FieldStack,
+  SelectSetting,
   SettingCell,
   SettingList,
   TextSetting,
@@ -267,6 +268,208 @@ export function SectionAdvanced({
               error={getValidationMessage(t, validationErrors?.resetCreditAutoUseBeforeExpiry)}
               onChange={(resetCreditAutoUseBeforeExpiry) =>
                 onChange({ resetCreditAutoUseBeforeExpiry })
+              }
+            />
+          </SettingList>
+        </FieldStack>
+      </Collapsible>
+
+      <Collapsible
+        label={t('config_management.visual.sections.quota.claude_guard.title')}
+        defaultOpen={false}
+      >
+        <FieldStack>
+          <FieldHint>
+            {t('config_management.visual.sections.quota.claude_guard.description')}
+          </FieldHint>
+          <SettingList>
+            <ToggleSetting
+              fieldId="claudeGuardEnabled"
+              label={t('config_management.visual.sections.quota.claude_guard.enabled')}
+              description={t(
+                'config_management.visual.sections.quota.claude_guard.enabled_desc'
+              )}
+              wide
+              checked={values.claudeGuardEnabled}
+              disabled={disabled}
+              onChange={(claudeGuardEnabled) => onChange({ claudeGuardEnabled })}
+            />
+            <SelectSetting
+              fieldId="claudeGuardMode"
+              label={t('config_management.visual.sections.quota.claude_guard.mode')}
+              description={t('config_management.visual.sections.quota.claude_guard.mode_hint')}
+              value={values.claudeGuardMode}
+              options={[
+                {
+                  value: 'observe',
+                  label: t('config_management.visual.sections.quota.claude_guard.mode_observe'),
+                },
+                {
+                  value: 'enforce',
+                  label: t('config_management.visual.sections.quota.claude_guard.mode_enforce'),
+                },
+              ]}
+              disabled={disabled}
+              onChange={(claudeGuardMode) => onChange({ claudeGuardMode })}
+            />
+            <SelectSetting
+              fieldId="claudeGuardOnExceed"
+              label={t('config_management.visual.sections.quota.claude_guard.on_exceed')}
+              description={t(
+                'config_management.visual.sections.quota.claude_guard.on_exceed_hint'
+              )}
+              value={values.claudeGuardOnExceed}
+              options={[
+                {
+                  value: 'reject',
+                  label: t(
+                    'config_management.visual.sections.quota.claude_guard.on_exceed_reject'
+                  ),
+                },
+                {
+                  value: 'fallback',
+                  label: t(
+                    'config_management.visual.sections.quota.claude_guard.on_exceed_fallback'
+                  ),
+                },
+              ]}
+              disabled={disabled}
+              onChange={(claudeGuardOnExceed) => onChange({ claudeGuardOnExceed })}
+            />
+            <TextSetting
+              fieldId="claudeGuardQueueTimeoutSeconds"
+              size="sm"
+              type="number"
+              min={0}
+              placeholder="0"
+              label={t(
+                'config_management.visual.sections.quota.claude_guard.queue_timeout_seconds'
+              )}
+              description={t(
+                'config_management.visual.sections.quota.claude_guard.queue_timeout_seconds_hint'
+              )}
+              value={values.claudeGuardQueueTimeoutSeconds}
+              disabled={disabled}
+              error={getValidationMessage(t, validationErrors?.claudeGuardQueueTimeoutSeconds)}
+              onChange={(claudeGuardQueueTimeoutSeconds) =>
+                onChange({ claudeGuardQueueTimeoutSeconds })
+              }
+            />
+          </SettingList>
+          <SettingList
+            title={t('config_management.visual.sections.quota.claude_guard.organization_title')}
+          >
+            <TextSetting
+              fieldId="claudeGuardOrgMaxConcurrency"
+              size="sm"
+              type="number"
+              min={0}
+              placeholder="0"
+              label={t(
+                'config_management.visual.sections.quota.claude_guard.org_max_concurrency'
+              )}
+              description={t(
+                'config_management.visual.sections.quota.claude_guard.org_max_concurrency_hint'
+              )}
+              value={values.claudeGuardOrgMaxConcurrency}
+              disabled={disabled}
+              error={getValidationMessage(t, validationErrors?.claudeGuardOrgMaxConcurrency)}
+              onChange={(claudeGuardOrgMaxConcurrency) =>
+                onChange({ claudeGuardOrgMaxConcurrency })
+              }
+            />
+            <TextSetting
+              fieldId="claudeGuardOrgMaxRequestsPerMinute"
+              size="sm"
+              type="number"
+              min={0}
+              placeholder="0"
+              label={t('config_management.visual.sections.quota.claude_guard.org_max_rpm')}
+              description={t(
+                'config_management.visual.sections.quota.claude_guard.org_max_rpm_hint'
+              )}
+              value={values.claudeGuardOrgMaxRequestsPerMinute}
+              disabled={disabled}
+              error={getValidationMessage(t, validationErrors?.claudeGuardOrgMaxRequestsPerMinute)}
+              onChange={(claudeGuardOrgMaxRequestsPerMinute) =>
+                onChange({ claudeGuardOrgMaxRequestsPerMinute })
+              }
+            />
+            <TextSetting
+              fieldId="claudeGuardOrgMaxTokensPerMinute"
+              size="sm"
+              type="number"
+              min={0}
+              placeholder="0"
+              label={t('config_management.visual.sections.quota.claude_guard.org_max_tpm')}
+              description={t(
+                'config_management.visual.sections.quota.claude_guard.org_max_tpm_hint'
+              )}
+              value={values.claudeGuardOrgMaxTokensPerMinute}
+              disabled={disabled}
+              error={getValidationMessage(t, validationErrors?.claudeGuardOrgMaxTokensPerMinute)}
+              onChange={(claudeGuardOrgMaxTokensPerMinute) =>
+                onChange({ claudeGuardOrgMaxTokensPerMinute })
+              }
+            />
+          </SettingList>
+          <SettingList
+            title={t('config_management.visual.sections.quota.claude_guard.api_key_title')}
+          >
+            <TextSetting
+              fieldId="claudeGuardApiKeyMaxConcurrency"
+              size="sm"
+              type="number"
+              min={0}
+              placeholder="0"
+              label={t(
+                'config_management.visual.sections.quota.claude_guard.api_key_max_concurrency'
+              )}
+              description={t(
+                'config_management.visual.sections.quota.claude_guard.api_key_max_concurrency_hint'
+              )}
+              value={values.claudeGuardApiKeyMaxConcurrency}
+              disabled={disabled}
+              error={getValidationMessage(t, validationErrors?.claudeGuardApiKeyMaxConcurrency)}
+              onChange={(claudeGuardApiKeyMaxConcurrency) =>
+                onChange({ claudeGuardApiKeyMaxConcurrency })
+              }
+            />
+            <TextSetting
+              fieldId="claudeGuardApiKeyMaxRequestsPerMinute"
+              size="sm"
+              type="number"
+              min={0}
+              placeholder="0"
+              label={t('config_management.visual.sections.quota.claude_guard.api_key_max_rpm')}
+              description={t(
+                'config_management.visual.sections.quota.claude_guard.api_key_max_rpm_hint'
+              )}
+              value={values.claudeGuardApiKeyMaxRequestsPerMinute}
+              disabled={disabled}
+              error={getValidationMessage(
+                t,
+                validationErrors?.claudeGuardApiKeyMaxRequestsPerMinute
+              )}
+              onChange={(claudeGuardApiKeyMaxRequestsPerMinute) =>
+                onChange({ claudeGuardApiKeyMaxRequestsPerMinute })
+              }
+            />
+            <TextSetting
+              fieldId="claudeGuardApiKeyMaxTokensPerMinute"
+              size="sm"
+              type="number"
+              min={0}
+              placeholder="0"
+              label={t('config_management.visual.sections.quota.claude_guard.api_key_max_tpm')}
+              description={t(
+                'config_management.visual.sections.quota.claude_guard.api_key_max_tpm_hint'
+              )}
+              value={values.claudeGuardApiKeyMaxTokensPerMinute}
+              disabled={disabled}
+              error={getValidationMessage(t, validationErrors?.claudeGuardApiKeyMaxTokensPerMinute)}
+              onChange={(claudeGuardApiKeyMaxTokensPerMinute) =>
+                onChange({ claudeGuardApiKeyMaxTokensPerMinute })
               }
             />
           </SettingList>

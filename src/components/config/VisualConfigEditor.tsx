@@ -237,6 +237,10 @@ export function VisualConfigEditor({
   const routingModeHintId = `${routingModeLabelId}-hint`;
   const disableImageGenerationLabelId = useId();
   const disableImageGenerationHintId = `${disableImageGenerationLabelId}-hint`;
+  const claudeGuardModeLabelId = useId();
+  const claudeGuardModeHintId = `${claudeGuardModeLabelId}-hint`;
+  const claudeGuardOnExceedLabelId = useId();
+  const claudeGuardOnExceedHintId = `${claudeGuardOnExceedLabelId}-hint`;
   const keepaliveInputId = useId();
   const keepaliveHintId = `${keepaliveInputId}-hint`;
   const keepaliveErrorId = `${keepaliveInputId}-error`;
@@ -283,6 +287,34 @@ export function VisualConfigEditor({
   const resetCreditAutoUseBeforeExpiryError = getValidationMessage(
     t,
     validationErrors?.resetCreditAutoUseBeforeExpiry
+  );
+  const claudeGuardQueueTimeoutSecondsError = getValidationMessage(
+    t,
+    validationErrors?.claudeGuardQueueTimeoutSeconds
+  );
+  const claudeGuardOrgMaxConcurrencyError = getValidationMessage(
+    t,
+    validationErrors?.claudeGuardOrgMaxConcurrency
+  );
+  const claudeGuardOrgMaxRequestsPerMinuteError = getValidationMessage(
+    t,
+    validationErrors?.claudeGuardOrgMaxRequestsPerMinute
+  );
+  const claudeGuardOrgMaxTokensPerMinuteError = getValidationMessage(
+    t,
+    validationErrors?.claudeGuardOrgMaxTokensPerMinute
+  );
+  const claudeGuardApiKeyMaxConcurrencyError = getValidationMessage(
+    t,
+    validationErrors?.claudeGuardApiKeyMaxConcurrency
+  );
+  const claudeGuardApiKeyMaxRequestsPerMinuteError = getValidationMessage(
+    t,
+    validationErrors?.claudeGuardApiKeyMaxRequestsPerMinute
+  );
+  const claudeGuardApiKeyMaxTokensPerMinuteError = getValidationMessage(
+    t,
+    validationErrors?.claudeGuardApiKeyMaxTokensPerMinute
   );
   const authAutoRefreshWorkersError = getValidationMessage(
     t,
@@ -452,6 +484,13 @@ export function VisualConfigEditor({
           'claudeWarmupTimezone',
           'claudeWarmupJitter',
           'resetCreditAutoUseBeforeExpiry',
+          'claudeGuardQueueTimeoutSeconds',
+          'claudeGuardOrgMaxConcurrency',
+          'claudeGuardOrgMaxRequestsPerMinute',
+          'claudeGuardOrgMaxTokensPerMinute',
+          'claudeGuardApiKeyMaxConcurrency',
+          'claudeGuardApiKeyMaxRequestsPerMinute',
+          'claudeGuardApiKeyMaxTokensPerMinute',
         ]),
       },
       {
@@ -1530,6 +1569,184 @@ export function VisualConfigEditor({
                   />
                 </FieldAnchor>
               </SectionGrid>
+            </SectionSubsection>
+            <SectionSubsection
+              title={t('config_management.visual.sections.quota.claude_guard.title')}
+              description={t('config_management.visual.sections.quota.claude_guard.description')}
+            >
+              <SectionStack>
+                <FieldAnchor fieldId="claudeGuardEnabled">
+                  <ToggleRow
+                    title={t('config_management.visual.sections.quota.claude_guard.enabled')}
+                    description={t('config_management.visual.sections.quota.claude_guard.enabled_desc')}
+                    checked={values.claudeGuardEnabled}
+                    onChange={(claudeGuardEnabled) => onChange({ claudeGuardEnabled })}
+                    disabled={disabled}
+                  />
+                </FieldAnchor>
+                <SectionGrid>
+                  <FieldAnchor fieldId="claudeGuardMode">
+                    <FieldShell
+                      label={t('config_management.visual.sections.quota.claude_guard.mode')}
+                      labelId={claudeGuardModeLabelId}
+                      hint={t('config_management.visual.sections.quota.claude_guard.mode_hint')}
+                      hintId={claudeGuardModeHintId}
+                    >
+                      <Select
+                        value={values.claudeGuardMode}
+                        options={[
+                          {
+                            value: 'observe',
+                            label: t(
+                              'config_management.visual.sections.quota.claude_guard.mode_observe'
+                            ),
+                          },
+                          {
+                            value: 'enforce',
+                            label: t(
+                              'config_management.visual.sections.quota.claude_guard.mode_enforce'
+                            ),
+                          },
+                        ]}
+                        id={`${claudeGuardModeLabelId}-select`}
+                        disabled={disabled}
+                        ariaLabelledBy={claudeGuardModeLabelId}
+                        ariaDescribedBy={claudeGuardModeHintId}
+                        onChange={(nextValue) =>
+                          onChange({
+                            claudeGuardMode: nextValue as VisualConfigValues['claudeGuardMode'],
+                          })
+                        }
+                      />
+                    </FieldShell>
+                  </FieldAnchor>
+                  <FieldAnchor fieldId="claudeGuardOnExceed">
+                    <FieldShell
+                      label={t('config_management.visual.sections.quota.claude_guard.on_exceed')}
+                      labelId={claudeGuardOnExceedLabelId}
+                      hint={t('config_management.visual.sections.quota.claude_guard.on_exceed_hint')}
+                      hintId={claudeGuardOnExceedHintId}
+                    >
+                      <Select
+                        value={values.claudeGuardOnExceed}
+                        options={[
+                          {
+                            value: 'reject',
+                            label: t(
+                              'config_management.visual.sections.quota.claude_guard.on_exceed_reject'
+                            ),
+                          },
+                          {
+                            value: 'fallback',
+                            label: t(
+                              'config_management.visual.sections.quota.claude_guard.on_exceed_fallback'
+                            ),
+                          },
+                        ]}
+                        id={`${claudeGuardOnExceedLabelId}-select`}
+                        disabled={disabled}
+                        ariaLabelledBy={claudeGuardOnExceedLabelId}
+                        ariaDescribedBy={claudeGuardOnExceedHintId}
+                        onChange={(nextValue) =>
+                          onChange({
+                            claudeGuardOnExceed: nextValue as VisualConfigValues['claudeGuardOnExceed'],
+                          })
+                        }
+                      />
+                    </FieldShell>
+                  </FieldAnchor>
+                  <FieldAnchor fieldId="claudeGuardQueueTimeoutSeconds">
+                    <Input
+                      label={t('config_management.visual.sections.quota.claude_guard.queue_timeout_seconds')}
+                      hint={t('config_management.visual.sections.quota.claude_guard.queue_timeout_seconds_hint')}
+                      type="number"
+                      placeholder="0"
+                      value={values.claudeGuardQueueTimeoutSeconds}
+                      onChange={(e) => onChange({ claudeGuardQueueTimeoutSeconds: e.target.value })}
+                      disabled={disabled}
+                      error={claudeGuardQueueTimeoutSecondsError}
+                    />
+                  </FieldAnchor>
+                  <FieldAnchor fieldId="claudeGuardOrgMaxConcurrency">
+                    <Input
+                      label={t('config_management.visual.sections.quota.claude_guard.org_max_concurrency')}
+                      hint={t('config_management.visual.sections.quota.claude_guard.org_max_concurrency_hint')}
+                      type="number"
+                      placeholder="0"
+                      value={values.claudeGuardOrgMaxConcurrency}
+                      onChange={(e) => onChange({ claudeGuardOrgMaxConcurrency: e.target.value })}
+                      disabled={disabled}
+                      error={claudeGuardOrgMaxConcurrencyError}
+                    />
+                  </FieldAnchor>
+                  <FieldAnchor fieldId="claudeGuardOrgMaxRequestsPerMinute">
+                    <Input
+                      label={t('config_management.visual.sections.quota.claude_guard.org_max_rpm')}
+                      hint={t('config_management.visual.sections.quota.claude_guard.org_max_rpm_hint')}
+                      type="number"
+                      placeholder="0"
+                      value={values.claudeGuardOrgMaxRequestsPerMinute}
+                      onChange={(e) =>
+                        onChange({ claudeGuardOrgMaxRequestsPerMinute: e.target.value })
+                      }
+                      disabled={disabled}
+                      error={claudeGuardOrgMaxRequestsPerMinuteError}
+                    />
+                  </FieldAnchor>
+                  <FieldAnchor fieldId="claudeGuardOrgMaxTokensPerMinute">
+                    <Input
+                      label={t('config_management.visual.sections.quota.claude_guard.org_max_tpm')}
+                      hint={t('config_management.visual.sections.quota.claude_guard.org_max_tpm_hint')}
+                      type="number"
+                      placeholder="0"
+                      value={values.claudeGuardOrgMaxTokensPerMinute}
+                      onChange={(e) => onChange({ claudeGuardOrgMaxTokensPerMinute: e.target.value })}
+                      disabled={disabled}
+                      error={claudeGuardOrgMaxTokensPerMinuteError}
+                    />
+                  </FieldAnchor>
+                  <FieldAnchor fieldId="claudeGuardApiKeyMaxConcurrency">
+                    <Input
+                      label={t('config_management.visual.sections.quota.claude_guard.api_key_max_concurrency')}
+                      hint={t('config_management.visual.sections.quota.claude_guard.api_key_max_concurrency_hint')}
+                      type="number"
+                      placeholder="0"
+                      value={values.claudeGuardApiKeyMaxConcurrency}
+                      onChange={(e) => onChange({ claudeGuardApiKeyMaxConcurrency: e.target.value })}
+                      disabled={disabled}
+                      error={claudeGuardApiKeyMaxConcurrencyError}
+                    />
+                  </FieldAnchor>
+                  <FieldAnchor fieldId="claudeGuardApiKeyMaxRequestsPerMinute">
+                    <Input
+                      label={t('config_management.visual.sections.quota.claude_guard.api_key_max_rpm')}
+                      hint={t('config_management.visual.sections.quota.claude_guard.api_key_max_rpm_hint')}
+                      type="number"
+                      placeholder="0"
+                      value={values.claudeGuardApiKeyMaxRequestsPerMinute}
+                      onChange={(e) =>
+                        onChange({ claudeGuardApiKeyMaxRequestsPerMinute: e.target.value })
+                      }
+                      disabled={disabled}
+                      error={claudeGuardApiKeyMaxRequestsPerMinuteError}
+                    />
+                  </FieldAnchor>
+                  <FieldAnchor fieldId="claudeGuardApiKeyMaxTokensPerMinute">
+                    <Input
+                      label={t('config_management.visual.sections.quota.claude_guard.api_key_max_tpm')}
+                      hint={t('config_management.visual.sections.quota.claude_guard.api_key_max_tpm_hint')}
+                      type="number"
+                      placeholder="0"
+                      value={values.claudeGuardApiKeyMaxTokensPerMinute}
+                      onChange={(e) =>
+                        onChange({ claudeGuardApiKeyMaxTokensPerMinute: e.target.value })
+                      }
+                      disabled={disabled}
+                      error={claudeGuardApiKeyMaxTokensPerMinuteError}
+                    />
+                  </FieldAnchor>
+                </SectionGrid>
+              </SectionStack>
             </SectionSubsection>
           </ConfigSection>
 

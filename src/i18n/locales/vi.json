@@ -1598,7 +1598,7 @@
             "claude": "Tự động sử dụng credit đặt lại Claude",
             "codex": "Tự động sử dụng credit đặt lại Codex",
             "before_expiry": "Thời gian trước khi hết hạn",
-            "before_expiry_hint": "Ví dụ: 30m, 1h (tối thiểu 5m, để trống nghĩa là 30m)"
+            "before_expiry_hint": "ví dụ: 30m, 1h (giá trị dưới 5m được tính là 5m, để trống là 30m)"
           }
         },
         "fallback": {

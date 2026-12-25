@@ -1918,7 +1918,7 @@
             "claude": "Automatically use Claude reset credits",
             "codex": "Automatically use Codex reset credits",
             "before_expiry": "Use before expiry",
-            "before_expiry_hint": "e.g. 30m, 1h (minimum 5m, empty means 30m)"
+            "before_expiry_hint": "e.g. 30m, 1h (values under 5m are treated as 5m, empty means 30m)"
           }
         },
         "fallback": {

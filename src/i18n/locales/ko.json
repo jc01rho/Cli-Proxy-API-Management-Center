@@ -1958,7 +1958,7 @@
             "claude": "Claude 초기화권 자동 사용",
             "codex": "Codex 초기화권 자동 사용",
             "before_expiry": "만료 몇 분 전에 사용",
-            "before_expiry_hint": "예: 30m, 1h (최소 5m, 비우면 30m)"
+            "before_expiry_hint": "예: 30m, 1h (5m 미만은 5m로 처리, 비우면 30m)"
           }
         }
       },

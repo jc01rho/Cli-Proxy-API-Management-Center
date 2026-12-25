@@ -1881,7 +1881,7 @@
             "claude": "Claude sıfırlama kredilerini otomatik kullan",
             "codex": "Codex sıfırlama kredilerini otomatik kullan",
             "before_expiry": "Süre dolmadan ne kadar önce kullanılsın",
-            "before_expiry_hint": "Örn. 30m, 1h (en az 5m, boşsa 30m)"
+            "before_expiry_hint": "örn. 30m, 1h (5m altındaki değerler 5m sayılır, boşsa 30m)"
           }
         },
         "fallback": {

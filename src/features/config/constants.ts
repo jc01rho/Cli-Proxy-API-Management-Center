@@ -30,6 +30,10 @@ export const CONFIG_SECTION_IDS = [
 
 export const CONFIG_TAB_IDS: readonly ConfigTabId[] = ['common', ...CONFIG_SECTION_IDS];
 
+/** Locale key of a tab title. The locales store the keeperExport section as `keeper_export`. */
+export const sectionTitleKey = (id: ConfigTabId): string =>
+  `config_management.visual.sections.${id === 'keeperExport' ? 'keeper_export' : id}.title`;
+
 /** 分区序号（01–06）。常用 tab 是别名视图，不占序号。 */
 export const SECTION_INDEX_LABELS: Record<VisualSectionId, string> = {
   connectivity: '01',

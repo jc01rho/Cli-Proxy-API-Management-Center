@@ -2,6 +2,7 @@ import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Input } from '@/components/ui/Input';
 import { IconSearch } from '@/components/ui/icons';
+import { sectionTitleKey } from '../constants';
 import { searchConfigFields, type ConfigFieldSearchEntry } from '../searchIndex';
 import styles from './ConfigSearch.module.scss';
 
@@ -159,7 +160,7 @@ export function ConfigSearch({ disabled = false, onJump }: ConfigSearchProps) {
                   ) : null}
                 </span>
                 <span className={styles.searchResultSection}>
-                  {t(`config_management.visual.sections.${entry.sectionId}.title`)}
+                  {t(sectionTitleKey(entry.sectionId))}
                 </span>
               </button>
             ))

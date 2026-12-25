@@ -6,6 +6,7 @@ import {
   CONFIG_TAB_IDS,
   configPanelDomId,
   configTabDomId,
+  sectionTitleKey,
   type ConfigTabId,
 } from '../constants';
 import styles from './ConfigTabs.module.scss';
@@ -75,7 +76,7 @@ export function ConfigTabs({
         const isActive = active === id;
         const errorCount = errorCounts[id] ?? 0;
         const isDirty = dirtyTabs.has(id);
-        const tabLabel = t(`config_management.visual.sections.${id}.title`);
+        const tabLabel = t(sectionTitleKey(id));
         const accessibleLabel = [
           tabLabel,
           errorCount > 0 ? t('config_management.meta_errors', { count: errorCount }) : null,

@@ -555,6 +555,9 @@ export function getVisualConfigValidationErrors(
     claudeWarmupMaxTokens: getNonNegativeIntegerError(values.claudeWarmupMaxTokens),
     claudeWarmupTimezone: getTimezoneError(values.claudeWarmupTimezone),
     claudeWarmupJitter: getNonNegativeDurationError(values.claudeWarmupJitter),
+    resetCreditAutoUseBeforeExpiry: getNonNegativeDurationError(
+      values.resetCreditAutoUseBeforeExpiry
+    ),
     'streaming.keepaliveSeconds': getIntegerError(values.streaming.keepaliveSeconds),
     'streaming.bootstrapRetries': getIntegerError(values.streaming.bootstrapRetries),
     'streaming.nonstreamKeepaliveInterval': getIntegerError(
@@ -2096,6 +2099,9 @@ function getNextDirtyFields(
       'claudeWarmupModel',
       'claudeWarmupMaxTokens',
       'claudeWarmupJitter',
+      'resetCreditAutoUseClaude',
+      'resetCreditAutoUseCodex',
+      'resetCreditAutoUseBeforeExpiry',
       'routingStrategy',
       'routingSessionAffinity',
       'routingSessionAffinityTTL',
@@ -2336,6 +2342,7 @@ function parseVisualValuesFromYaml(yamlContent: string): VisualConfigValues {
   const remoteManagement = asRecord(parsed['management']);
   const quotaExceeded = asRecord(parsed['quota-exceeded']);
   const claudeWarmup = asRecord(parsed['claude-warmup']);
+  const resetCreditAutoUse = asRecord(parsed['reset-credit-auto-use']);
   const routing = asRecord(parsed.routing);
   const payload = asRecord(v8Requests?.['payload']);
   const streaming = asRecord(v8Requests?.['streaming']);
@@ -2473,6 +2480,12 @@ function parseVisualValuesFromYaml(yamlContent: string): VisualConfigValues {
         ? ''
         : String(claudeWarmup['max-tokens']),
     claudeWarmupJitter: typeof claudeWarmup?.jitter === 'string' ? claudeWarmup.jitter : '',
+    resetCreditAutoUseClaude: Boolean(resetCreditAutoUse?.claude ?? false),
+    resetCreditAutoUseCodex: Boolean(resetCreditAutoUse?.codex ?? false),
+    resetCreditAutoUseBeforeExpiry:
+      typeof resetCreditAutoUse?.['before-expiry'] === 'string'
+        ? resetCreditAutoUse['before-expiry']
+        : '',
     quotaAntigravityCredits: readConfigBoolean(antigravity?.['antigravity-credits'], false),
 
     routingStrategy: parseRoutingStrategy(routing?.strategy),
@@ -3087,6 +3100,31 @@ export function useVisualConfig() {
             setIntFromStringInDoc(doc, ['claude-warmup', 'max-tokens'], values.claudeWarmupMaxTokens);
           }
           deleteIfMapEmpty(doc, ['claude-warmup']);
+        }
+        if (
+          dirtyFields.has('resetCreditAutoUseClaude') ||
+          dirtyFields.has('resetCreditAutoUseCodex') ||
+          dirtyFields.has('resetCreditAutoUseBeforeExpiry')
+        ) {
+          ensureMapInDoc(doc, ['reset-credit-auto-use']);
+          if (dirtyFields.has('resetCreditAutoUseClaude')) {
+            setBooleanInDoc(
+              doc,
+              ['reset-credit-auto-use', 'claude'],
+              values.resetCreditAutoUseClaude
+            );
+          }
+          if (dirtyFields.has('resetCreditAutoUseCodex')) {
+            setBooleanInDoc(doc, ['reset-credit-auto-use', 'codex'], values.resetCreditAutoUseCodex);
+          }
+          if (dirtyFields.has('resetCreditAutoUseBeforeExpiry')) {
+            const value = values.resetCreditAutoUseBeforeExpiry.trim();
+            if (value) doc.setIn(['reset-credit-auto-use', 'before-expiry'], value);
+            else if (docHas(doc, ['reset-credit-auto-use', 'before-expiry'])) {
+              doc.deleteIn(['reset-credit-auto-use', 'before-expiry']);
+            }
+          }
+          deleteIfMapEmpty(doc, ['reset-credit-auto-use']);
         }
 
         const routingDirty =

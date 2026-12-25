@@ -1918,6 +1918,14 @@
             "col_detail": "详情",
             "result_ok": "成功",
             "result_failed": "失败"
+          },
+          "reset_credit_auto_use": {
+            "title": "自动使用重置额度",
+            "description": "服务器会自动使用即将过期的重置额度。使用后无法撤回。",
+            "claude": "自动使用 Claude 重置额度",
+            "codex": "自动使用 Codex 重置额度",
+            "before_expiry": "过期前多久使用",
+            "before_expiry_hint": "例如：30m、1h（最少 5m，留空表示 30m）"
           }
         },
         "fallback": {

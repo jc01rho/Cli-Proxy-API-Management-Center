@@ -1911,6 +1911,14 @@
             "col_detail": "Detail",
             "result_ok": "OK",
             "result_failed": "Failed"
+          },
+          "reset_credit_auto_use": {
+            "title": "Automatic reset credit use",
+            "description": "The server automatically uses reset credits that are close to expiry. Once used, they cannot be restored.",
+            "claude": "Automatically use Claude reset credits",
+            "codex": "Automatically use Codex reset credits",
+            "before_expiry": "Use before expiry",
+            "before_expiry_hint": "e.g. 30m, 1h (minimum 5m, empty means 30m)"
           }
         },
         "fallback": {

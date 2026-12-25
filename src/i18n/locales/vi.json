@@ -1591,6 +1591,14 @@
             "col_detail": "Chi tiết",
             "result_ok": "Thành công",
             "result_failed": "Thất bại"
+          },
+          "reset_credit_auto_use": {
+            "title": "Tự động sử dụng credit đặt lại",
+            "description": "Máy chủ tự động sử dụng credit đặt lại sắp hết hạn. Khi đã sử dụng thì không thể hoàn tác.",
+            "claude": "Tự động sử dụng credit đặt lại Claude",
+            "codex": "Tự động sử dụng credit đặt lại Codex",
+            "before_expiry": "Thời gian trước khi hết hạn",
+            "before_expiry_hint": "Ví dụ: 30m, 1h (tối thiểu 5m, để trống nghĩa là 30m)"
           }
         },
         "fallback": {

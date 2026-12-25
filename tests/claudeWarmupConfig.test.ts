@@ -21,6 +21,10 @@ claude-warmup:
   timezone: Asia/Seoul
   max-tokens: 25
   jitter: 60s
+reset-credit-auto-use:
+  claude: false
+  codex: true
+  before-expiry: 1h
 future: retained # keep
 `;
 
@@ -33,6 +37,9 @@ describe('claude-warmup visual config', () => {
     expect(loaded.visualValues.claudeWarmupModel).toBe('');
     expect(loaded.visualValues.claudeWarmupMaxTokens).toBe('25');
     expect(loaded.visualValues.claudeWarmupJitter).toBe('60s');
+    expect(loaded.visualValues.resetCreditAutoUseClaude).toBe(false);
+    expect(loaded.visualValues.resetCreditAutoUseCodex).toBe(true);
+    expect(loaded.visualValues.resetCreditAutoUseBeforeExpiry).toBe('1h');
     expect(loaded.applyVisualChangesToYaml(yaml)).toBe(yaml);
   });
 
@@ -51,6 +58,27 @@ describe('claude-warmup visual config', () => {
     expect(output).toContain('future: retained # keep');
   });
 
+  test('saves reset credit auto-use settings and removes cleared values', () => {
+    const changed = runVisualConfig(yaml, [
+      {
+        resetCreditAutoUseClaude: true,
+        resetCreditAutoUseCodex: false,
+        resetCreditAutoUseBeforeExpiry: '30m',
+      },
+    ]);
+    const output = changed.applyVisualChangesToYaml(yaml);
+    const doc = parseDocument(output);
+    expect(doc.getIn(['reset-credit-auto-use', 'claude'])).toBe(true);
+    expect(doc.getIn(['reset-credit-auto-use', 'codex'])).toBe(false);
+    expect(doc.getIn(['reset-credit-auto-use', 'before-expiry'])).toBe('30m');
+
+    const expiryOnly = 'reset-credit-auto-use:\n  before-expiry: 30m\n';
+    const cleared = runVisualConfig(expiryOnly, [
+      { resetCreditAutoUseBeforeExpiry: '' },
+    ]).applyVisualChangesToYaml(expiryOnly);
+    expect(parseDocument(cleared).has('reset-credit-auto-use')).toBe(false);
+  });
+
   test('creates the root on a document without it and flags invalid max tokens', () => {
     const output = runVisualConfig('{}', [{ claudeWarmupEnabled: true }]).applyVisualChangesToYaml(
       '{}'
@@ -66,11 +94,21 @@ describe('claude-warmup visual config', () => {
     ]);
     expect(bad.visualValidationErrors.claudeWarmupTimezone).toBe('invalid_timezone');
     expect(bad.visualValidationErrors.claudeWarmupJitter).toBe('invalid_duration');
+    const invalidResetWindow = runVisualConfig(yaml, [
+      { resetCreditAutoUseBeforeExpiry: '30' },
+    ]);
+    expect(invalidResetWindow.visualValidationErrors.resetCreditAutoUseBeforeExpiry).toBe(
+      'invalid_duration'
+    );
     const good = runVisualConfig(yaml, [
       { claudeWarmupTimezone: 'UTC', claudeWarmupJitter: '1m30s' },
     ]);
     expect(good.visualValidationErrors.claudeWarmupTimezone).toBeUndefined();
     expect(good.visualValidationErrors.claudeWarmupJitter).toBeUndefined();
+    const goodResetWindow = runVisualConfig(yaml, [
+      { resetCreditAutoUseBeforeExpiry: '30m' },
+    ]);
+    expect(goodResetWindow.visualValidationErrors.resetCreditAutoUseBeforeExpiry).toBeUndefined();
   });
 });
 

@@ -1951,6 +1951,14 @@
             "col_detail": "상세",
             "result_ok": "성공",
             "result_failed": "실패"
+          },
+          "reset_credit_auto_use": {
+            "title": "초기화권 자동 사용",
+            "description": "만료가 임박한 초기화권을 서버가 자동으로 사용합니다. 사용하면 되돌릴 수 없습니다.",
+            "claude": "Claude 초기화권 자동 사용",
+            "codex": "Codex 초기화권 자동 사용",
+            "before_expiry": "만료 몇 분 전에 사용",
+            "before_expiry_hint": "예: 30m, 1h (최소 5m, 비우면 30m)"
           }
         }
       },

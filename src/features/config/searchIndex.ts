@@ -839,6 +839,28 @@ export const CONFIG_FIELD_SEARCH_INDEX: ConfigFieldSearchEntry[] = [
     keywords: ['claude warmup', 'warmup', '5h window'],
   },
   {
+    fieldId: 'resetCreditAutoUseClaude',
+    sectionId: 'advanced',
+    labelKey: L('sections.quota.reset_credit_auto_use.claude'),
+    yamlKeys: ['reset-credit-auto-use', 'claude'],
+    keywords: ['reset credit', 'expiring credit', 'auto use', 'claude'],
+  },
+  {
+    fieldId: 'resetCreditAutoUseCodex',
+    sectionId: 'advanced',
+    labelKey: L('sections.quota.reset_credit_auto_use.codex'),
+    yamlKeys: ['reset-credit-auto-use', 'codex'],
+    keywords: ['reset credit', 'expiring credit', 'auto use', 'codex'],
+  },
+  {
+    fieldId: 'resetCreditAutoUseBeforeExpiry',
+    sectionId: 'advanced',
+    labelKey: L('sections.quota.reset_credit_auto_use.before_expiry'),
+    hintKey: L('sections.quota.reset_credit_auto_use.before_expiry_hint'),
+    yamlKeys: ['reset-credit-auto-use', 'before-expiry'],
+    keywords: ['reset credit', 'expiring credit', 'auto use', 'duration'],
+  },
+  {
     fieldId: 'pluginsEnabled',
     sectionId: 'advanced',
     labelKey: L('sections.system.plugins_enabled'),

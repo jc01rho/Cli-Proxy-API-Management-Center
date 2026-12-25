@@ -1874,6 +1874,14 @@
             "col_detail": "Detail",
             "result_ok": "OK",
             "result_failed": "Failed"
+          },
+          "reset_credit_auto_use": {
+            "title": "Otomatik sıfırlama kredisi kullanımı",
+            "description": "Sunucu, süresi dolmak üzere olan sıfırlama kredilerini otomatik kullanır. Kullanım geri alınamaz.",
+            "claude": "Claude sıfırlama kredilerini otomatik kullan",
+            "codex": "Codex sıfırlama kredilerini otomatik kullan",
+            "before_expiry": "Süre dolmadan ne kadar önce kullanılsın",
+            "before_expiry_hint": "Örn. 30m, 1h (en az 5m, boşsa 30m)"
           }
         },
         "fallback": {

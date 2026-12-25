@@ -233,6 +233,47 @@ export function SectionAdvanced({
       </Collapsible>
 
       <Collapsible
+        label={t('config_management.visual.sections.quota.reset_credit_auto_use.title')}
+        defaultOpen={false}
+      >
+        <FieldStack>
+          <FieldHint>
+            {t('config_management.visual.sections.quota.reset_credit_auto_use.description')}
+          </FieldHint>
+          <SettingList>
+            <ToggleSetting
+              fieldId="resetCreditAutoUseClaude"
+              label={t('config_management.visual.sections.quota.reset_credit_auto_use.claude')}
+              checked={values.resetCreditAutoUseClaude}
+              disabled={disabled}
+              onChange={(resetCreditAutoUseClaude) => onChange({ resetCreditAutoUseClaude })}
+            />
+            <ToggleSetting
+              fieldId="resetCreditAutoUseCodex"
+              label={t('config_management.visual.sections.quota.reset_credit_auto_use.codex')}
+              checked={values.resetCreditAutoUseCodex}
+              disabled={disabled}
+              onChange={(resetCreditAutoUseCodex) => onChange({ resetCreditAutoUseCodex })}
+            />
+            <TextSetting
+              fieldId="resetCreditAutoUseBeforeExpiry"
+              label={t('config_management.visual.sections.quota.reset_credit_auto_use.before_expiry')}
+              description={t(
+                'config_management.visual.sections.quota.reset_credit_auto_use.before_expiry_hint'
+              )}
+              placeholder="30m"
+              value={values.resetCreditAutoUseBeforeExpiry}
+              disabled={disabled}
+              error={getValidationMessage(t, validationErrors?.resetCreditAutoUseBeforeExpiry)}
+              onChange={(resetCreditAutoUseBeforeExpiry) =>
+                onChange({ resetCreditAutoUseBeforeExpiry })
+              }
+            />
+          </SettingList>
+        </FieldStack>
+      </Collapsible>
+
+      <Collapsible
         label={t('config_management.visual.sections.advanced.antigravity_title')}
         defaultOpen={false}
       >

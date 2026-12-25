@@ -1918,6 +1918,14 @@
             "col_detail": "詳情",
             "result_ok": "成功",
             "result_failed": "失敗"
+          },
+          "reset_credit_auto_use": {
+            "title": "自動使用重置額度",
+            "description": "伺服器會自動使用即將到期的重置額度。使用後無法復原。",
+            "claude": "自動使用 Claude 重置額度",
+            "codex": "自動使用 Codex 重置額度",
+            "before_expiry": "到期前多久使用",
+            "before_expiry_hint": "例如 30m、1h（小於 5m 視為 5m，留空為 30m）"
           }
         },
         "fallback": {

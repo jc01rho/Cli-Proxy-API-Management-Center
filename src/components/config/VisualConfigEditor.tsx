@@ -280,6 +280,10 @@ export function VisualConfigEditor({
   const claudeWarmupMaxTokensError = getValidationMessage(t, validationErrors?.claudeWarmupMaxTokens);
   const claudeWarmupTimezoneError = getValidationMessage(t, validationErrors?.claudeWarmupTimezone);
   const claudeWarmupJitterError = getValidationMessage(t, validationErrors?.claudeWarmupJitter);
+  const resetCreditAutoUseBeforeExpiryError = getValidationMessage(
+    t,
+    validationErrors?.resetCreditAutoUseBeforeExpiry
+  );
   const authAutoRefreshWorkersError = getValidationMessage(
     t,
     validationErrors?.authAutoRefreshWorkers
@@ -443,7 +447,12 @@ export function VisualConfigEditor({
         id: 'quota',
         title: t('config_management.visual.sections.quota.title'),
         icon: IconTimer,
-        errorCount: countErrors(['claudeWarmupMaxTokens', 'claudeWarmupTimezone', 'claudeWarmupJitter']),
+        errorCount: countErrors([
+          'claudeWarmupMaxTokens',
+          'claudeWarmupTimezone',
+          'claudeWarmupJitter',
+          'resetCreditAutoUseBeforeExpiry',
+        ]),
       },
       {
         id: 'streaming',
@@ -1485,6 +1494,42 @@ export function VisualConfigEditor({
                 </SectionGrid>
                 <ClaudeWarmupRunPanel disabled={disabled} />
               </SectionStack>
+            </SectionSubsection>
+            <SectionSubsection
+              title={t('config_management.visual.sections.quota.reset_credit_auto_use.title')}
+              description={t('config_management.visual.sections.quota.reset_credit_auto_use.description')}
+            >
+              <SectionGrid>
+                <FieldAnchor fieldId="resetCreditAutoUseClaude">
+                  <ToggleRow
+                    title={t('config_management.visual.sections.quota.reset_credit_auto_use.claude')}
+                    checked={values.resetCreditAutoUseClaude}
+                    onChange={(resetCreditAutoUseClaude) => onChange({ resetCreditAutoUseClaude })}
+                    disabled={disabled}
+                  />
+                </FieldAnchor>
+                <FieldAnchor fieldId="resetCreditAutoUseCodex">
+                  <ToggleRow
+                    title={t('config_management.visual.sections.quota.reset_credit_auto_use.codex')}
+                    checked={values.resetCreditAutoUseCodex}
+                    onChange={(resetCreditAutoUseCodex) => onChange({ resetCreditAutoUseCodex })}
+                    disabled={disabled}
+                  />
+                </FieldAnchor>
+                <FieldAnchor fieldId="resetCreditAutoUseBeforeExpiry">
+                  <Input
+                    label={t('config_management.visual.sections.quota.reset_credit_auto_use.before_expiry')}
+                    hint={t(
+                      'config_management.visual.sections.quota.reset_credit_auto_use.before_expiry_hint'
+                    )}
+                    placeholder="30m"
+                    value={values.resetCreditAutoUseBeforeExpiry}
+                    onChange={(e) => onChange({ resetCreditAutoUseBeforeExpiry: e.target.value })}
+                    disabled={disabled}
+                    error={resetCreditAutoUseBeforeExpiryError}
+                  />
+                </FieldAnchor>
+              </SectionGrid>
             </SectionSubsection>
           </ConfigSection>
 

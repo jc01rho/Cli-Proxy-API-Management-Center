@@ -327,6 +327,28 @@ export const CONFIG_FIELD_SEARCH_INDEX: ConfigFieldSearchEntry[] = [
     yamlKeys: ['claude-warmup', 'jitter'],
     keywords: ['claude warmup', 'warmup', '5h window'],
   },
+  {
+    fieldId: 'resetCreditAutoUseClaude',
+    sectionId: 'quota',
+    labelKey: L('sections.quota.reset_credit_auto_use.claude'),
+    yamlKeys: ['reset-credit-auto-use', 'claude'],
+    keywords: ['reset credit', 'expiring credit', 'auto use', 'claude'],
+  },
+  {
+    fieldId: 'resetCreditAutoUseCodex',
+    sectionId: 'quota',
+    labelKey: L('sections.quota.reset_credit_auto_use.codex'),
+    yamlKeys: ['reset-credit-auto-use', 'codex'],
+    keywords: ['reset credit', 'expiring credit', 'auto use', 'codex'],
+  },
+  {
+    fieldId: 'resetCreditAutoUseBeforeExpiry',
+    sectionId: 'quota',
+    labelKey: L('sections.quota.reset_credit_auto_use.before_expiry'),
+    hintKey: L('sections.quota.reset_credit_auto_use.before_expiry_hint'),
+    yamlKeys: ['reset-credit-auto-use', 'before-expiry'],
+    keywords: ['reset credit', 'expiring credit', 'auto use', 'duration'],
+  },
   // ── streaming ─────────────────────────────────────────────────────────────
   {
     fieldId: 'streamingKeepaliveSeconds',

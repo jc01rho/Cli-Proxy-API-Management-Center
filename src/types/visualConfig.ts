@@ -70,6 +70,7 @@ export type VisualConfigFieldPath =
   | 'claudeWarmupMaxTokens'
   | 'claudeWarmupTimezone'
   | 'claudeWarmupJitter'
+  | 'resetCreditAutoUseBeforeExpiry'
   | 'streaming.keepaliveSeconds'
   | 'streaming.bootstrapRetries'
   | 'streaming.nonstreamKeepaliveInterval';
@@ -308,6 +309,9 @@ export type VisualConfigValues = {
   claudeWarmupModel: string;
   claudeWarmupMaxTokens: string;
   claudeWarmupJitter: string;
+  resetCreditAutoUseClaude: boolean;
+  resetCreditAutoUseCodex: boolean;
+  resetCreditAutoUseBeforeExpiry: string;
   routingSessionAffinityRebindOn: 'any' | 'quota' | 'never';
   routingSessionAffinityRebindOnModels: string[];
   routingStrategy: RoutingStrategy;
@@ -458,6 +462,9 @@ export const DEFAULT_VISUAL_VALUES: VisualConfigValues = {
   claudeWarmupModel: '',
   claudeWarmupMaxTokens: '',
   claudeWarmupJitter: '',
+  resetCreditAutoUseClaude: false,
+  resetCreditAutoUseCodex: false,
+  resetCreditAutoUseBeforeExpiry: '',
   routingSessionAffinityRebindOn: 'any',
   routingSessionAffinityRebindOnModels: [],
   routingStrategy: 'round-robin',
